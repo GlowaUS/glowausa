@@ -1,24 +1,26 @@
 <!DOCTYPE html>
-<html lang="en" data-light="off">
+<html lang="en" data-light="on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>glowaus — coming soon</title>
-<meta name="description" content="glowaus is a new lamp brand. The site is coming soon. Until then, turn the light on.">
+<meta name="description" content="glowaus is a new lamp brand. Some lights you don't want to turn off. Coming soon.">
 <meta name="theme-color" content="#0f0d12">
 <meta property="og:title" content="glowaus — coming soon">
-<meta property="og:description" content="A new lamp brand. Coming soon.">
+<meta property="og:description" content="Some lights you don't want to turn off. A new lamp brand, coming soon.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f0d12'/><rect x='30' y='0' width='4' height='18' fill='%235b5362'/><rect x='25' y='16' width='14' height='8' rx='2' fill='%236b6159'/><circle cx='32' cy='39' r='13' fill='none' stroke='%23ffd27a' stroke-width='5'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <script>
-  /* Son durumu ilk çizimden önce geri yükle; dönen ziyaretçi parlama görmesin. */
-  try {
-    var saved = localStorage.getItem('glowaus:light');
-    if (saved === 'on' || saved === 'off') document.documentElement.dataset.light = saved;
-  } catch (e) {}
+  /* Intro: sayfa yanık gelir, ışık söner, yazı karanlıkta belirir.
+     "Hareketi azalt" açıksa intro yok: doğrudan son hal. */
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { document.documentElement.dataset.light = 'off'; return; }
+    document.documentElement.dataset.intro = '';
+  })();
 </script>
 <style>
   :root {
@@ -27,19 +29,34 @@
     --o-center: .51em;      /* "o" gövdesinin dikey merkezi; hale buraya oturur */
     --ease: cubic-bezier(.2, .7, .2, 1);
     --wall: clamp(20px, 7vw, 120px);
+    /* ampulün iki hali; keyframe'ler de bunları kullanır */
+    --lit: #fff4d2;
+    --lit-shadow:
+      0 0 .03em #ffffff,
+      0 0 .10em #ffe6a3,
+      0 0 .28em #ffc65f,
+      0 0 .75em rgba(255,165,55,.75),
+      0 0 1.6em rgba(255,140,30,.35);
+    --ember: #6e4229;
+    --ember-shadow:
+      0 0 .06em rgba(255,130,50,.35),
+      0 0 .25em rgba(255,110,40,.18),
+      0 0 .5em rgba(255,120,30,0),
+      0 0 1em rgba(255,100,20,0),
+      0 0 1.6em rgba(255,140,30,0);
   }
 
-  /* ---------- ışık kapalı ---------- */
+  /* ---------- ışık kapalı: oda karanlık, filaman kor halinde ---------- */
   html[data-light="off"] {
     --bg: #0f0d12;
     --ink: #857e8c;
     --ink-2: #5f5966;
-    --glass: #3b363f;
-    --glass-shadow: 0 0 1px rgba(255,255,255,.06);
+    --glass: var(--ember);
+    --glass-shadow: var(--ember-shadow);
     --cord: #2b2730;
     --socket-a: #4a4550;
     --socket-b: #25222a;
-    --halo: 0;
+    --halo: .07;
     --vignette: 1;
     --t-bg: .22s;
     --t-ink: .18s;
@@ -50,13 +67,8 @@
     --bg: #f1ede6;
     --ink: #2b2520;
     --ink-2: #6f655b;
-    --glass: #fff4d2;
-    --glass-shadow:
-      0 0 .03em #ffffff,
-      0 0 .10em #ffe6a3,
-      0 0 .28em #ffc65f,
-      0 0 .75em rgba(255,165,55,.75),
-      0 0 1.6em rgba(255,140,30,.35);
+    --glass: var(--lit);
+    --glass-shadow: var(--lit-shadow);
     --cord: #4a4139;
     --socket-a: #786c62;
     --socket-b: #3b342e;
@@ -168,49 +180,74 @@
     transition: opacity var(--t-bg) var(--ease);
   }
 
-  /* ampul tutuşuyor: birkaç sert titreme, sonra sabit */
+  /* yanma: birkaç sert titreme, sonra sabit */
   html[data-light="on"] .halo { animation: ignite 1.05s linear both; }
   html[data-light="on"] .bulb { animation: ignite-bulb 1.05s linear both; }
   @keyframes ignite {
-    0%, 7%   { opacity: 0; }
+    0%, 7%   { opacity: .07; }
     8%, 12%  { opacity: .85; }
-    13%, 21% { opacity: .08; }
+    13%, 21% { opacity: .1; }
     22%, 29% { opacity: 1; }
     30%, 35% { opacity: .3; }
     36%, 100%{ opacity: 1; }
   }
   @keyframes ignite-bulb {
-    0%, 7%   { color: #3b363f; text-shadow: none; }
-    8%, 12%  { color: var(--glass); text-shadow: var(--glass-shadow); }
-    13%, 21% { color: #3b363f; text-shadow: none; }
-    22%, 29% { color: var(--glass); text-shadow: var(--glass-shadow); }
-    30%, 35% { color: #6a6058; text-shadow: 0 0 .1em rgba(255,200,120,.4); }
-    36%, 100%{ color: var(--glass); text-shadow: var(--glass-shadow); }
+    0%, 7%   { color: var(--ember); text-shadow: var(--ember-shadow); }
+    8%, 12%  { color: var(--lit); text-shadow: var(--lit-shadow); }
+    13%, 21% { color: var(--ember); text-shadow: var(--ember-shadow); }
+    22%, 29% { color: var(--lit); text-shadow: var(--lit-shadow); }
+    30%, 35% { color: #8a5a3a; text-shadow: 0 0 .1em rgba(255,200,120,.4), 0 0 .25em rgba(255,110,40,.18), 0 0 .5em rgba(255,120,30,0), 0 0 1em rgba(255,100,20,0), 0 0 1.6em rgba(255,140,30,0); }
+    36%, 100%{ color: var(--lit); text-shadow: var(--lit-shadow); }
   }
 
+  /* sönme: oda hemen kararır, filaman yavaşça kora döner ve öyle kalır */
+  html[data-light="off"] .bulb { animation: cooldown 1.6s cubic-bezier(.2, .6, .3, 1) both; }
+  html[data-light="off"] .halo { animation: halo-cool 1.6s cubic-bezier(.2, .6, .3, 1) both; }
+  @keyframes cooldown {
+    0%   { color: var(--lit); text-shadow: var(--lit-shadow); }
+    18%  { color: #ffb36b; text-shadow: 0 0 .05em #ffb36b, 0 0 .18em #ff9a3c, 0 0 .5em rgba(255,120,30,.55), 0 0 1em rgba(255,100,20,.25), 0 0 1.6em rgba(255,140,30,0); }
+    100% { color: var(--ember); text-shadow: var(--ember-shadow); }
+  }
+  @keyframes halo-cool { 0% { opacity: 1; } 15% { opacity: .5; } 100% { opacity: .07; } }
+
+  /* ---------- yazılar ---------- */
   .note {
     margin: 1.7rem 0 0;
-    font-size: clamp(1rem, 1.35vw, 1.15rem);
     line-height: 1.5;
-    color: var(--ink-2);
-    transition: color var(--t-ink) var(--ease);
   }
-  .note span {
+  .line {
     display: block;
-    color: var(--ink);
-    transition: color var(--t-ink) var(--ease);
+    color: var(--ink-2);
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    transition: opacity .9s var(--ease), translate .9s var(--ease), color var(--t-ink) var(--ease);
   }
+  .line.lead {
+    color: var(--ink);
+    font-weight: 300;
+    font-size: clamp(1.2rem, 1.9vw, 1.6rem);
+    margin-bottom: .35rem;
+  }
+  .line + .line { transition-delay: .55s, .55s, 0s; }
 
-  /* ilk ziyarette davet; ilk dokunuşta siliniyor, yeri boş kalıyor ki düzen oynamasın */
+  /* davet; ilk dokunuşta siliniyor, yeri boş kalıyor ki düzen oynamasın */
   .hint {
     margin: 2.6rem 0 0;
     font-size: .95rem;
     color: var(--ink-2);
-    animation: breathe 3.2s ease-in-out infinite;
-    transition: opacity .6s var(--ease), color var(--t-ink) var(--ease);
+    animation: breathe 3.2s ease-in-out 2.4s infinite;
+    transition: opacity .9s var(--ease), translate .9s var(--ease), color var(--t-ink) var(--ease);
+    transition-delay: 1.2s, 1.2s, 0s;
   }
-  .hint.gone { opacity: 0; animation: none; }
-  @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  .hint.gone { opacity: 0; animation: none; transition-delay: 0s; }
+  @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  /* ---------- intro ---------- */
+  html[data-intro] body { animation: fade-in .6s var(--ease) both; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  html[data-intro][data-light="on"] .bulb,
+  html[data-intro][data-light="on"] .halo { animation: none; }   /* açılışta yanık gelir, titremez */
+  html[data-intro] .line,
+  html[data-intro] .hint { opacity: 0; translate: 0 10px; animation: none; transition: none; }
 
   .foot {
     position: fixed;
@@ -250,7 +287,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     html[data-light] { --t-bg: .3s; --t-ink: .3s; }
-    .halo, .bulb, .hint { animation: none !important; }
+    .halo, .bulb, .hint, body { animation: none !important; }
+    .line, .hint { transition-delay: 0s !important; }
   }
 </style>
 </head>
@@ -260,13 +298,13 @@
   <main class="room">
     <h1 class="wordmark" aria-label="glowaus">gl<span class="bulb" id="bulb"><span class="halo" aria-hidden="true"></span>o</span>waus</h1>
     <p class="note">
-      <span>Coming soon.</span>
-      Lamps you'll want to leave on.
+      <span class="line lead">Some lights you don't want to turn off.</span>
+      <span class="line">Coming soon.</span>
     </p>
-    <p class="hint" id="hint" aria-hidden="true">Tap anywhere to turn on the light</p>
+    <p class="hint" id="hint" aria-hidden="true">Tap anywhere to turn it back on</p>
   </main>
 
-  <button class="sr-switch" id="switch" type="button" role="switch" aria-checked="false">Turn the light on</button>
+  <button class="sr-switch" id="switch" type="button" role="switch" aria-checked="true">Turn the light off</button>
 
   <p class="foot">© 2026 glowaus. All rights reserved.</p>
 
@@ -277,7 +315,6 @@
   var bulb = document.getElementById('bulb');
   var hint = document.getElementById('hint');
   var themeMeta = document.querySelector('meta[name="theme-color"]');
-  var KEY = 'glowaus:light';
   var audio = null;
 
   /* Kısa sentez "klak": iki süzülmüş gürültü vuruşu, gerçek anahtar gibi. */
@@ -318,16 +355,36 @@
 
   function toggle() {
     root.dataset.light = isOn() ? 'off' : 'on';
-    try { localStorage.setItem(KEY, root.dataset.light); } catch (e) {}
     hint.classList.add('gone');
     clack();
     render();
   }
 
+  /* ---------- intro zaman çizelgesi (ms, sayfa açılışından itibaren) ----------
+     0      yanık oda, yazı yok
+     1700   ışık söner, filaman kora döner
+     2700   yazı karanlıkta satır satır belirir, en son davet
+     Herhangi bir dokunuş introyu bitirir; sonraki dokunuşlar anahtar olur.
+     Aynı blok ileride sitenin açılışında da kullanılabilir. */
+  var INTRO = { lightsOff: 1700, reveal: 2700 };
+  var introDone = !('intro' in root.dataset);
+  var timers = [];
+  function endIntro() {
+    timers.forEach(clearTimeout); timers = [];
+    root.dataset.light = 'off';
+    delete root.dataset.intro;
+    introDone = true;
+    render();
+  }
+  if (!introDone) {
+    timers.push(setTimeout(function () { root.dataset.light = 'off'; render(); }, INTRO.lightsOff));
+    timers.push(setTimeout(function () { delete root.dataset.intro; introDone = true; }, INTRO.reveal));
+  }
+
   /* Ekranın neresine dokunulursa dokunulsun anahtar çalışır. Görünmez düğmenin tıklaması da buraya kabarır. */
-  document.addEventListener('click', toggle);
+  document.addEventListener('click', function () { introDone ? toggle() : endIntro(); });
   document.addEventListener('keydown', function (e) {
-    if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); toggle(); }
+    if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); introDone ? toggle() : endIntro(); }
   });
 
   /* Duyu ve haleyi gerçekten çizilen fontun "o" harfine oturt. */
@@ -351,8 +408,6 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSocket);
   window.addEventListener('resize', fitSocket);
 
-  /* Dönen ziyaretçi dokunmayı zaten biliyor. */
-  try { if (localStorage.getItem(KEY)) hint.classList.add('gone'); } catch (e) {}
   render();
 })();
 </script>
