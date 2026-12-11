@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-light="on">
+<html lang="en" data-light="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,11 +14,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <script>
-  /* Intro: sayfa yanık gelir, ışık söner, yazı karanlıkta belirir.
-     "Hareketi azalt" açıksa intro yok: doğrudan son hal. */
+  /* Intro: karanlık oda, ampul tutuşur, slogan ışıkta belirir, altında "Coming soon".
+     "Hareketi azalt" açıksa intro yok: doğrudan son hal (yanık). */
   (function () {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { document.documentElement.dataset.light = 'off'; return; }
+    if (reduce) { document.documentElement.dataset.light = 'on'; return; }
     document.documentElement.dataset.intro = '';
   })();
 </script>
@@ -201,7 +201,7 @@
   }
 
   /* sönme: oda hemen kararır, filaman yavaşça kora döner ve öyle kalır */
-  html[data-light="off"] .bulb { animation: cooldown 1.6s cubic-bezier(.2, .6, .3, 1) both; }
+  html[data-light="off"] .bulb { animation: cooldown 1.6s cubic-bezier(.2, .6, .3, 1) both, ember-breathe 2.6s ease-in-out 1.6s infinite; }
   html[data-light="off"] .halo { animation: halo-cool 1.6s cubic-bezier(.2, .6, .3, 1) both; }
   @keyframes cooldown {
     0%   { color: var(--lit); text-shadow: var(--lit-shadow); }
@@ -209,6 +209,11 @@
     100% { color: var(--ember); text-shadow: var(--ember-shadow); }
   }
   @keyframes halo-cool { 0% { opacity: 1; } 15% { opacity: .5; } 100% { opacity: .07; } }
+  /* kor nefes alır: kapalıyken bile yanıyormuş gibi */
+  @keyframes ember-breathe {
+    0%, 100% { text-shadow: var(--ember-shadow); }
+    50%      { text-shadow: 0 0 .08em rgba(255,140,60,.5), 0 0 .3em rgba(255,120,40,.28), 0 0 .5em rgba(255,120,30,0), 0 0 1em rgba(255,100,20,0), 0 0 1.6em rgba(255,140,30,0); }
+  }
 
   /* ---------- yazılar ---------- */
   .note {
@@ -244,8 +249,8 @@
   /* ---------- intro ---------- */
   html[data-intro] body { animation: fade-in .6s var(--ease) both; }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-  html[data-intro][data-light="on"] .bulb,
-  html[data-intro][data-light="on"] .halo { animation: none; }   /* açılışta yanık gelir, titremez */
+  html[data-intro][data-light="off"] .bulb { animation: ember-breathe 2.6s ease-in-out infinite; }  /* açılışta soğuk kor, sönme yok */
+  html[data-intro][data-light="off"] .halo { animation: none; }
   html[data-intro] .line,
   html[data-intro] .hint { opacity: 0; translate: 0 10px; animation: none; transition: none; }
 
@@ -301,10 +306,10 @@
       <span class="line lead">Some lights you don't want to turn off.</span>
       <span class="line">Coming soon.</span>
     </p>
-    <p class="hint" id="hint" aria-hidden="true">Tap anywhere to turn it back on</p>
+    <p class="hint" id="hint" aria-hidden="true">Tap anywhere to turn it off</p>
   </main>
 
-  <button class="sr-switch" id="switch" type="button" role="switch" aria-checked="true">Turn the light off</button>
+  <button class="sr-switch" id="switch" type="button" role="switch" aria-checked="false">Turn the light on</button>
 
   <p class="foot">© 2026 glowaus. All rights reserved.</p>
 
@@ -361,23 +366,22 @@
   }
 
   /* ---------- intro zaman çizelgesi (ms, sayfa açılışından itibaren) ----------
-     0      yanık oda, yazı yok
-     1700   ışık söner, filaman kora döner
-     2700   yazı karanlıkta satır satır belirir, en son davet
-     Herhangi bir dokunuş introyu bitirir; sonraki dokunuşlar anahtar olur.
-     Aynı blok ileride sitenin açılışında da kullanılabilir. */
-  var INTRO = { lightsOff: 1700, reveal: 2700 };
+     0      karanlık oda, "o" kor halinde nefes alır, yazı yok
+     1100   ampul titreyerek tutuşur, oda aydınlanır
+     2500   slogan ışıkta belirir, altında "Coming soon.", en son davet
+     Herhangi bir dokunuş introyu bitirir; sonraki dokunuşlar anahtar olur. */
+  var INTRO = { lightsOn: 1100, reveal: 2500 };
   var introDone = !('intro' in root.dataset);
   var timers = [];
   function endIntro() {
     timers.forEach(clearTimeout); timers = [];
-    root.dataset.light = 'off';
+    root.dataset.light = 'on';
     delete root.dataset.intro;
     introDone = true;
     render();
   }
   if (!introDone) {
-    timers.push(setTimeout(function () { root.dataset.light = 'off'; render(); }, INTRO.lightsOff));
+    timers.push(setTimeout(function () { root.dataset.light = 'on'; render(); }, INTRO.lightsOn));
     timers.push(setTimeout(function () { delete root.dataset.intro; introDone = true; }, INTRO.reveal));
   }
 
