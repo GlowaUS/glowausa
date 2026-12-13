@@ -10,7 +10,6 @@
   --wall: clamp(20px, 4.6vw, 84px);
   --lum: 1;            /* opening light 0..1 (JS writes it every frame) */
   --gw: 0;             /* GLOWA in the lamp scene 0..1 (the header brand steps back while it shows) */
-  --ld: 1;             /* the lamp scene's line 0..1 */
 }
 * { box-sizing: border-box; }
 html { background: var(--ink); -webkit-text-size-adjust: 100%; }
@@ -49,25 +48,18 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .soon .rv { display: flex; align-items: center; gap: .9em; }
 .loader, .cue, .hint { display: none; }
 
-/* ---------- product (static: photo + copy) ---------- */
+/* ---------- product (static: the photograph) ---------- */
 #through { display: none; }
 #dalga-kat { padding: clamp(56px, 10vw, 140px) var(--wall); }
-.stage { display: grid; gap: clamp(28px, 5vw, 80px); align-items: center; max-width: 1240px; margin: 0 auto; }
+.stage { max-width: 820px; margin: 0 auto; }
 .product { display: block; }
 .product img { display: block; width: 100%; height: auto; }
-.copy { max-width: 36rem; }
-.gw { display: none; }
-.lede { font-weight: 300; font-size: clamp(1.3rem, 2.3vw, 1.9rem); line-height: 1.3; }
-@media (min-width: 760px) {
-  .stage { grid-template-columns: 5fr 4fr; }
-}
+.copy { display: none; }
 
 /* ---------- closing ---------- */
 #closing { position: relative; padding: clamp(56px, 9vw, 120px) var(--wall) calc(clamp(56px, 8vw, 110px) + env(safe-area-inset-bottom)); }
 .close-in { max-width: 1240px; margin: 0 auto; }
-.meaning { max-width: 33ch; font-weight: 300; font-size: clamp(1.12rem, 1.9vw, 1.5rem); line-height: 1.55; }
-.made { margin-top: 1.6em; font-size: .74rem; letter-spacing: .3em; text-transform: uppercase; opacity: .62; }
-.close-slogan { margin-top: clamp(64px, 12svh, 150px); font-weight: 300; font-size: clamp(1.5rem, 7.4vw, 5.2rem); line-height: 1.08; letter-spacing: -.005em; text-wrap: balance; }
+.close-slogan { font-weight: 300; font-size: clamp(1.5rem, 7.4vw, 5.2rem); line-height: 1.08; letter-spacing: -.005em; text-wrap: balance; }
 .close-slogan span { display: block; }
 .close-row { margin-top: clamp(28px, 5svh, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2.6rem; }
 .close-row .soon { margin: 0; display: flex; align-items: center; gap: .9em; opacity: .9; }
@@ -87,7 +79,7 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 /* =====================================================================
    html.gl: the light scene. Canvas fixed behind; sections give the scroll length.
    ===================================================================== */
-.gl { --lum: 0; --gw: 0; --ld: 0; --hb: 1; }
+.gl { --lum: 0; --gw: 0; --hb: 1; }
 .gl body { -webkit-tap-highlight-color: transparent; }
 .gl #gl { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; cursor: pointer; }
 .gl main { position: relative; z-index: 1; }
@@ -121,7 +113,7 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .gl #dalga-kat { height: 250svh; padding: 0; }
 .gl .stage { position: sticky; top: 0; height: 100svh; display: block; max-width: none; margin: 0; overflow: hidden; }
 .gl .product { display: none; }
-.gl .copy { position: absolute; inset: 0; max-width: none; pointer-events: none; }
+.gl .copy { display: block; position: absolute; inset: 0; pointer-events: none; }
 /* GLOWA: real text over the canvas, lit with the lamp. Letters are boxes with the tracking as their margin
    (no trailing space: optically centred). JS sets size and position. */
 .gl .gw { display: block; position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; line-height: 1;
@@ -129,19 +121,20 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .gl .gw span { display: inline-block; margin-right: .36em; will-change: transform; }
 .gl .gw span.e { margin-right: 0; }
 .gl .gw .gb { display: inline-block; width: 0; height: 0; }
-.gl .lede { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; white-space: nowrap;
-            font-size: clamp(.98rem, .86rem + .42vw, 1.3rem); line-height: 1.3; letter-spacing: .02em;
-            color: #ecdfcb; opacity: var(--ld); }
-.gl .lede .mask { padding-bottom: .12em; margin-bottom: -.12em; }
 .gl .hint { display: flex; position: absolute; left: 50%; bottom: calc(clamp(26px, 4.6svh, 52px) + env(safe-area-inset-bottom)); translate: -50% 0;
             align-items: center; gap: .8em; font-size: clamp(12px, .55rem + .32vw, 14.5px); font-weight: 400; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; opacity: 0;
             color: #f3eadc; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
 .hint .fine { display: none; }
 @media (hover: hover) and (pointer: fine) { .hint .fine { display: inline; } .hint .touch { display: none; } }
 
-/* closing scrolls over the lit room; the canvas draws its top edge as a soft fall into the dark */
-.gl #closing { padding-top: 46svh; min-height: 100svh; }
-.gl .close-in { position: relative; }
+/* closing: the last screen of the lamp scene. The section overlaps the pinned stage; its caption sits at the
+   bottom and comes up under the lamp. The canvas lifts the lamp clear of it and lets the table fall into the dark. */
+.gl #closing { margin-top: -100svh; height: 100svh; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end;
+               padding: 0 var(--wall) calc(clamp(26px, 4.6svh, 52px) + env(safe-area-inset-bottom)); pointer-events: none; text-align: center; }
+.gl .close-in { position: relative; width: 100%; pointer-events: auto; }
+.gl .close-slogan { font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.3rem); line-height: 1.14; letter-spacing: .005em; color: #f2ebd4; }
+.gl .close-row { margin-top: clamp(18px, 2.8svh, 30px); justify-content: center; gap: 1rem 2.2rem; }
+@media (min-aspect-ratio: 1/1) { .gl .close-slogan span { display: inline; } }
 
 @media (max-width: 700px) {
   .brand em { display: none; }

@@ -5,7 +5,8 @@
     through  [0, A)       the camera pushes into the glowing "o"; the dark lamp waits behind its opening
     lamp     [A, B)       the studio photograph of Dalga Kat: a cool ghost in the dark; past a threshold (or a tap)
                           the lamp lights its own pixels, GLOWA comes up with the light; a slow push-in throughout
-    closing  [B, end]     a temporary closing block scrolls over the lit lamp
+    closing  (the end)    the last screen of the lamp scene: the caption (slogan, Coming soon, the button) comes up
+                          under the lit lamp, which rises just enough to stay clear of it
   New scenes: add a <section data-scene="id"> and an entry in SCENES; give it a draw hook.
   Capture mode (?capture=1): nothing runs on real time; window.__glow.render(t) draws one frame.
 */
@@ -250,10 +251,10 @@
   var RL = {}, GW = {}, capEm = .7;
   var gwEl = document.getElementById('gw'), gwLet = gwEl ? Array.prototype.slice.call(gwEl.querySelectorAll('span')) : [];
   var gwBase = gwEl ? gwEl.querySelector('.gb') : null;
-  var ledeEl = document.querySelector('.lede'), ledeRv = document.querySelector('.lede .rv');
   var hintEl = document.getElementById('hint'), copyEl = document.querySelector('.stage .copy');
   var soonEl = document.querySelector('#opening .soon'), lastSoon = -1, lastCopy = -1;
   var closeEl = document.getElementById('closing'), topEl = document.querySelector('.top');
+  var closeIn = closeEl ? closeEl.querySelector('.close-in') : null;
   var fontsReady = false;
   var measureCtx = document.createElement('canvas').getContext('2d');
 
@@ -295,22 +296,15 @@
     GW = { fs: fs, x: W/2, cy: Math.min(f[1] + REEL.gwY*f[3], shadeTop - .042*H - capEm*fs/2), align: 'c' };
     gwEl.style.fontSize = fs.toFixed(2) + 'px';
     GW.w = gwEl.offsetWidth; GW.base = gwBase ? gwBase.offsetTop : fs*.85; GW.cap = capEm*fs;
-    /* the line comes after the wordmark, under the base on the dark table */
-    GW.lede = { a: 'c', x: W/2, follow: true, gap: .026*H };
-    lastGwT = lastLdT = '';
+    lastGwT = '';
   }
-  var lastGwT = '', lastLdT = '';
+  var lastGwT = '';
   function placeCopy(z, yOff) {
     var o = yOff/G.dpr, s;
     if (gwEl && GW.fs) {
       var x = GW.align === 'c' ? GW.x - GW.w/2 : GW.x, y = GW.cy - (GW.base - GW.cap/2) - o;
       s = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
       if (s !== lastGwT) { lastGwT = s; gwEl.style.transform = s; }
-    }
-    if (ledeEl && GW.lede) {
-      var L = GW.lede, ly = L.follow ? atPush(0, RL.lampY1, z)[1] + L.gap : L.y;
-      s = 'translate3d(' + L.x.toFixed(1) + 'px,' + (ly - o).toFixed(1) + 'px,0)' + (L.a === 'c' ? ' translateX(-50%)' : '');
-      if (s !== lastLdT) { lastLdT = s; ledeEl.style.transform = s; }
     }
   }
   /* a small tracking settle as the letters come up */
@@ -353,23 +347,21 @@
   function flash2(u) { return u < .45 ? 0 : u < .50 ? .55 : u < .56 ? .06 : u < .62 ? .80 : 0; }
   function ember2(u) { return .10*smooth(u/.45)*(u > .62 ? .8 : 1); }
   function catch2(c) { if (c <= 0) return 0; var b = (c - .23)/.12; return (1 - Math.exp(-c/.07))*(1 + .16*Math.exp(-b*b)); }
-  var lamp2 = { on: false, tEv: -1e9, l0: 0, h0: 0, w0: 0, d0: 0 }, side2 = null;
+  var lamp2 = { on: false, tEv: -1e9, l0: 0, h0: 0, w0: 0 }, side2 = null;
   function l2Light(t) {
     var u = t - lamp2.tEv;
     if (!lamp2.on) return Math.max(lamp2.l0*Math.exp(-u/.09), .07*lamp2.h0*Math.exp(-u/.45));
     return u < CATCH ? Math.max(ember2(u), flash2(u)) : Math.max(catch2(u - CATCH), .08);
   }
   function easeOut3(x) { x = clamp(x); return 1 - (1 - x)*(1 - x)*(1 - x); }
-  /* GLOWA comes up with the light (from the catch, ~1 s ease-out) and dims within .4 s when it goes out;
-     the line follows it */
+  /* GLOWA comes up with the light (from the catch, ~1 s ease-out) and dims within .4 s when it goes out */
   function gwAt(t) { var u = t - lamp2.tEv; return lamp2.on ? easeOut3((u - CATCH - .08)/.95) : lamp2.w0*(1 - smooth(u/.4)); }
-  function ledeAt(t) { var u = t - lamp2.tEv; return lamp2.on ? easeOut3((u - CATCH - .85)/.9) : lamp2.d0*(1 - smooth(u/.4)); }
   /* once settled the light breathes very slowly (+-1.2%) */
   function breathAt(t) { var u = t - lamp2.tEv; return lamp2.on ? 1 + .012*Math.sin(t*2*Math.PI/5.2)*smooth((u - CATCH - .5)/1.2) : 1; }
   function setLamp2(on, t) {
     if (on === lamp2.on) return;
     var l = l2Light(t);
-    lamp2.w0 = gwAt(t); lamp2.d0 = ledeAt(t);
+    lamp2.w0 = gwAt(t);
     lamp2.l0 = Math.min(l, 1.2); lamp2.h0 = clamp(l); lamp2.on = on; lamp2.tEv = t; renderSwitch();
   }
 
@@ -394,7 +386,7 @@
     { id: 'opening', range: 'point' },
     { id: 'through', range: 'lead' },      // from scroll 0 to the start of the next scene
     { id: 'lamp',    range: 'pin' },       // its stage is sticky for the section's length
-    { id: 'closing', range: 'enter' }      // starts as it enters the viewport, ends at the bottom
+    { id: 'closing', range: 'enter' }      // starts as its caption enters the viewport, ends at the bottom
   ];
   var SC = {}, vhPx = 0, docH = 0;
   function measure() {
@@ -408,7 +400,7 @@
       if (!el) { SC[s.id] = { id: s.id, top: 1e9, bottom: 1e9 }; return; }
       if (s.range === 'lead') { top = 0; bottom = els[i + 1] ? els[i + 1].offsetTop : el.offsetTop + el.offsetHeight; }
       else if (s.range === 'pin') { top = el.offsetTop; bottom = el.offsetTop + el.offsetHeight - vhPx; }
-      else if (s.range === 'enter') { top = el.offsetTop - vhPx; bottom = Math.max(top + 1, maxY); }
+      else if (s.range === 'enter') { var inner = el.querySelector('.close-in'); top = el.offsetTop + (inner ? inner.offsetTop : 0) - vhPx; bottom = Math.max(top + 1, maxY); }
       SC[s.id] = { id: s.id, top: top, bottom: bottom };
     });
   }
@@ -653,17 +645,16 @@
     }
     var glare = cam.veil + cam.after*.5;
     setLum(inRoom ? clamp(l2) : Math.max(clamp(light), clamp(glare)));
-    var gw = inRoom ? gwAt(t) : 0, ld = inRoom ? ledeAt(t) : 0;
-    setVar('--gw', gw, 0); setVar('--ld', ld, 1);
+    var gw = inRoom ? gwAt(t) : 0;
+    setVar('--gw', gw, 0);
     var uE = t - lamp2.tEv, lit = inRoom ? (lamp2.on ? smooth(uE/.3) : 1 - smooth((uE - .4)/.35)) : 0;
     setVar('--hb', 1 - Math.max(lit, gw), 2);
     trackLetters(lamp2.on && inRoom ? 1 - gw : 0);
     var so = Math.round((1 - smooth(y/(vhPx*.16)))*50)/50;
     if (soonEl && so !== lastSoon) { lastSoon = so; soonEl.style.opacity = so; }
-    var cp = inRoom ? Math.round((1 - smooth(s3/.3))*50)/50 : 0;
+    var cp = inRoom ? 1 : 0;
     if (copyEl && cp !== lastCopy) { lastCopy = cp; copyEl.style.opacity = cp; }
     if (hintEl) hintEl.style.opacity = (smooth((s2 - .015)/.05)*(1 - smooth((s2 - TH.ign + .045)/.04))*(1 - clamp(l2))*(inRoom ? roomRdy : 0)).toFixed(3);
-    if (ledeRv) ledeRv.style.transform = 'translate3d(0,' + ((1 - (lamp2.on ? ld : lamp2.d0))*105).toFixed(2) + '%,0)';
   }
 
   function drawOpening(tl, light, heat, len, cam) {
@@ -692,10 +683,23 @@
   /* the push-in: from arrival (already drifting in the dark) to the end of the scene, 1 -> 1.15 */
   var lastPush = 1;
   function pushAt(s2) { return 1 + (RL.push - 1)*(.5*s2 + .5*smooth(s2)); }
+  /* The closing caption comes up from below, glued to the real scroll position. The lamp (and GLOWA with it)
+     rises just enough to stay clear of it; where GLOWA would leave the top of the screen (short phones) the
+     push eases back instead. Returns [push, lift in canvas px, the caption's top edge in canvas px]. */
+  function fitClose(z) {
+    var d = G.dpr, H = G.H/d;
+    var cT = closeIn ? closeEl.offsetTop + closeIn.offsetTop - (window.scrollY || 0) : 1e6;
+    var pcY = RL.pushC[1]/d, bRef = RL.lampY1/d - pcY, m = .02*H, r = .04*H;
+    var o = pcY + bRef*z + m - cT;
+    var sh = o <= -r ? 0 : o >= r ? o : (o + r)*(o + r)/(4*r);
+    var maxSh = GW.fs ? Math.max(0, GW.cy - GW.cap/2 - Math.max(.045*H, 26)) : 0;
+    if (sh > maxSh) { sh = maxSh; z = Math.max(.86, Math.min(z, (cT - m + maxSh - pcY)/Math.max(1, bRef))); }
+    return [z, sh*d, cT*d];
+  }
   function drawLamp(t, cam, s1, s2, s3, inRoom) {
     var P = PB; gl.useProgram(P.p);
-    var yOff = inRoom ? s3*.24*G.H : 0;
-    var z = inRoom ? pushAt(s2) : 1;
+    var fit = inRoom ? fitClose(pushAt(s2)) : [1, 0, 1e6];
+    var yOff = fit[1], z = fit[0];
     var settled = inRoom && s1 >= 1;                       // until the passage ends, its camera stays in charge
     if (settled) { cam.roomCam = [0, yOff, 0, 0]; cam.roomZ = 1; }
     cam.push = z; lastPush = z;
@@ -704,9 +708,8 @@
     set2(P, 'uPushC', RL.pushC[0], RL.pushC[1]); set1(P, 'uPush', z);
     set4(P, 'uLamp', lamp2.on ? 1 : 0, t - lamp2.tEv, lamp2.l0, lamp2.h0);
     set1(P, 'uBreath', breathAt(t)); set1(P, 'uHalK', TH.hal); set1(P, 'uAspect', PHOTO.aspect);
-    /* the closing block's top edge, from the real scroll position so it stays glued to the text */
-    var ce = closeEl ? (closeEl.offsetTop - (window.scrollY || 0))*G.dpr : 1e6;
-    set2(P, 'uInk', ce, Math.max(1, vhPx*.44*G.dpr));
+    /* under the caption the table falls softly into the dark */
+    set2(P, 'uInk', fit[2] - .035*G.H, Math.max(1, .4*G.H));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (inRoom) placeCopy(z, yOff);
   }
@@ -738,10 +741,10 @@
              ignite: SC.lamp.top + TH.ign*(SC.lamp.bottom - SC.lamp.top),
              layout: r.wide ? r.layout : 'phone', photo: { size: PT.size, w: PT.w, h: PT.h },
              push: Math.round(z*1000)/1000,
-             lamp: { on: lamp2.on, light: Math.round(l2Light(tReal)*1000)/1000, wordmark: Math.round(gwAt(tReal)*1000)/1000, lede: Math.round(ledeAt(tReal)*1000)/1000 },
+             lamp: { on: lamp2.on, light: Math.round(l2Light(tReal)*1000)/1000, wordmark: Math.round(gwAt(tReal)*1000)/1000 },
              css: { photo: box(r.x, r.y, r.x + r.w, r.y + r.h), shade: box(r.shade.x0, r.shade.y0, r.shade.x1, r.shade.y1),
                     lamp: box(r.shade.x0, r.shade.y0, r.shade.x1, r.lampY1), shadeFrac: Math.round(r.shadeW*z/G.W*1000)/1000 },
-             text: { wordmark: rc(gwEl), wordmarkPx: GW.fs ? rn(GW.fs) : 0, lede: rc(ledeEl), hint: rc(hintEl), header: rc(topEl && topEl.querySelector('.brand')) },
+             text: { wordmark: rc(gwEl), wordmarkPx: GW.fs ? rn(GW.fs) : 0, hint: rc(hintEl), caption: rc(closeIn), header: rc(topEl && topEl.querySelector('.brand')) },
              quality: { level: QL, pinned: QL_PIN !== null, steps: [stepsA()], dust: dustN(), pixels: G.W*G.H },
              viewport: { w: innerWidth, h: innerHeight, canvas: [G.W, G.H] },
              renderer: e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'n/a' };
@@ -787,12 +790,11 @@
   addEventListener('load', measure);
   addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { cur.tx = e.clientX/innerWidth; cur.ty = e.clientY/innerHeight; } });
   document.addEventListener('pointerleave', function () { cur.tx = .5; cur.ty = .5; });
-  /* a click lights the lamp in view: in the opening and the lamp scene only, never on links, buttons or the
-     closing block. Keyboard: Space and Enter keep their native meaning; the focusable switch toggles. */
+  /* a click lights the lamp in view (to the last screen), never on links, buttons or the closing caption.
+     Keyboard: Space and Enter keep their native meaning; the focusable switch toggles. */
   document.addEventListener('click', function (e) {
     var el = e.target;
-    if (el.closest && el.closest('a, button, #closing')) return;
-    if (lastScene === 'closing') return;
+    if (el.closest && el.closest('a, button, .close-in')) return;
     toggle();
   });
   sw.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
