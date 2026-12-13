@@ -1,0 +1,150 @@
+/*
+  glowaUS — Dalga Kat launch
+  Default styles are the static page (no JS, no WebGL, reduced motion): a quiet, typeset page.
+  html.gl switches to the scroll-driven light scene: one fixed canvas, the DOM keeps the real content.
+*/
+:root {
+  --font: "Jost", "Avenir Next", "Futura", "Century Gothic", system-ui, sans-serif;
+  --cream: #efe6d8;
+  --ink: #070608;
+  --wall: clamp(20px, 4.6vw, 84px);
+  --lum: 1;            /* opening light 0..1 (JS writes it every frame) */
+  --gw: 0;             /* GLOWA in the lamp scene 0..1 (the header brand steps back while it shows) */
+  --ld: 1;             /* the lamp scene's line 0..1 */
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ink); color: var(--cream);
+  font-family: var(--font); font-weight: 400; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; }
+p, h1, h2 { margin: 0; font-weight: inherit; }
+#gl { display: none; }
+
+.sr, .sr-only-gl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- top bar ---------- */
+.top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; pointer-events: none;
+       display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem;
+       padding: clamp(22px, 3.2vw, 44px) var(--wall) 0;
+       font-size: .95rem; letter-spacing: .02em; opacity: calc(.45 + .55 * var(--lum)); }
+.brand { letter-spacing: .06em; }
+.brand em { font-style: normal; opacity: .55; margin-left: .7em; }
+.mask { display: block; overflow: hidden; }
+.rv { display: block; }
+
+/* ---------- opening (static: the lit wordmark) ---------- */
+#opening { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center;
+           padding: 18svh var(--wall) 22svh; font-weight: 300; }
+.wordmark .fw { display: block; font-size: clamp(3.4rem, 16vw, 16rem); letter-spacing: .045em; line-height: 1; }
+.wordmark b { font-weight: 300; color: #fff4d2; text-shadow: 0 0 .1em #ffe6a3, 0 0 .28em #ffc65f, 0 0 .75em rgba(255,165,55,.75); }
+#opening .slogan { margin: .9em 0 0; font-size: clamp(1.05rem, 2.7vw, 2.7rem); }
+.bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem;
+          padding: 0 var(--wall) calc(clamp(22px, 3.4vw, 48px) + env(safe-area-inset-bottom)); font-weight: 400; text-align: left; }
+.soon { margin: 0 0 .3em; font-size: clamp(.82rem, 1vw, 1.05rem); letter-spacing: .28em; text-transform: uppercase; white-space: nowrap;
+        opacity: calc(.5 + .4 * var(--lum)); }
+.soon .mask { overflow: visible; clip-path: inset(-1em -1em -.55em -1em); }
+.soon .rv { display: flex; align-items: center; gap: .9em; }
+.loader, .cue, .hint { display: none; }
+
+/* ---------- product (static: photo + copy) ---------- */
+#through { display: none; }
+#dalga-kat { padding: clamp(56px, 10vw, 140px) var(--wall); }
+.stage { display: grid; gap: clamp(28px, 5vw, 80px); align-items: center; max-width: 1240px; margin: 0 auto; }
+.product { display: block; }
+.product img { display: block; width: 100%; height: auto; }
+.copy { max-width: 36rem; }
+.gw { display: none; }
+.lede { font-weight: 300; font-size: clamp(1.3rem, 2.3vw, 1.9rem); line-height: 1.3; }
+@media (min-width: 760px) {
+  .stage { grid-template-columns: 5fr 4fr; }
+}
+
+/* ---------- closing ---------- */
+#closing { position: relative; padding: clamp(56px, 9vw, 120px) var(--wall) calc(clamp(56px, 8vw, 110px) + env(safe-area-inset-bottom)); }
+.close-in { max-width: 1240px; margin: 0 auto; }
+.meaning { max-width: 33ch; font-weight: 300; font-size: clamp(1.12rem, 1.9vw, 1.5rem); line-height: 1.55; }
+.made { margin-top: 1.6em; font-size: .74rem; letter-spacing: .3em; text-transform: uppercase; opacity: .62; }
+.close-slogan { margin-top: clamp(64px, 12svh, 150px); font-weight: 300; font-size: clamp(1.5rem, 7.4vw, 5.2rem); line-height: 1.08; letter-spacing: -.005em; text-wrap: balance; }
+.close-slogan span { display: block; }
+.close-row { margin-top: clamp(28px, 5svh, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2.6rem; }
+.close-row .soon { margin: 0; display: flex; align-items: center; gap: .9em; opacity: .9; }
+/* the page's main action: a filled pill in the lamp's cream, at least 48 px tall */
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: .85em; min-height: 52px; padding: .9em 1.9em; border: 0; border-radius: 999px;
+       font-size: .86rem; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; line-height: 1;
+       background: #efe6d8; color: #17120f; box-shadow: 0 0 28px rgba(255, 190, 110, .18); transition: background-color .25s, box-shadow .25s; }
+.cta::after { content: ""; width: 1.6em; height: 1px; background: currentColor; opacity: .75; }
+.cta:hover { background: #ffdca0; box-shadow: 0 0 36px rgba(255, 190, 110, .32); }
+.cta:focus-visible, .sr-switch:focus-visible { outline: 2px solid var(--cream); outline-offset: 5px; }
+
+.sr-switch { position: fixed; left: 50%; bottom: 14px; translate: -50% 0; z-index: 5; padding: .5rem 1rem; border: 1px solid currentColor; border-radius: 999px;
+             background: var(--ink); color: var(--cream); font: inherit; font-size: .9rem; opacity: 0; pointer-events: none; }
+.sr-switch:focus-visible { opacity: 1; }
+.nogl .sr-switch, html:not(.gl) .sr-switch { display: none; }
+
+/* =====================================================================
+   html.gl: the light scene. Canvas fixed behind; sections give the scroll length.
+   ===================================================================== */
+.gl { --lum: 0; --gw: 0; --ld: 0; --hb: 1; }
+.gl body { -webkit-tap-highlight-color: transparent; }
+.gl #gl { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; cursor: pointer; }
+.gl main { position: relative; z-index: 1; }
+.gl .top { position: fixed; opacity: calc((.45 + .55 * var(--lum)) * var(--hb)); }
+.gl #opening, .gl .stage { -webkit-user-select: none; user-select: none; }
+
+/* opening: the canvas draws wordmark and slogan; DOM keeps them for readers */
+.gl #opening { display: block; height: 100svh; min-height: 0; padding: 0; }
+.gl .wordmark, .gl #opening .slogan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gl .rv { transform: translate3d(0, 105%, 0); will-change: transform; }
+.gl .soon .rv { transform: translate3d(0, 170%, 0); }
+.gl .loader { display: flex; position: absolute; left: var(--wall); bottom: calc(clamp(22px, 3.4vw, 48px) + env(safe-area-inset-bottom)); align-items: flex-end; gap: 1.1rem; }
+.count, .loader small { display: block; will-change: transform; }
+.count { font-weight: 300; font-size: clamp(3.2rem, 7.4vw, 7rem); line-height: .86; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.loader small { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; opacity: .6; padding-bottom: .5em; white-space: nowrap; }
+
+/* scroll cue: a hairline with a bead of the lamp's light running down it.
+   Solid fills only: a first gradient paint mid-animation costs a GPU shader compile (a visible hitch) */
+.gl .cue { display: flex; flex-direction: column; align-items: center; gap: .8rem; margin-bottom: .1em; opacity: 0; }
+.cue-t { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; margin-right: -.34em; opacity: calc(.42 + .3 * var(--lum)); }
+.cue-l { position: relative; display: block; width: 1px; height: clamp(38px, 5.4svh, 56px); overflow: hidden;
+         background: rgba(239, 230, 216, .16); }
+.cue-l i { position: absolute; left: -1px; top: 0; width: 3px; height: 14px; border-radius: 2px;
+           background: #ffdca0;
+           box-shadow: 0 0 10px 2px rgba(255, 180, 90, calc(.15 + .5 * var(--lum))); }
+
+/* through the ring: no content of its own, only scroll length */
+.gl #through { display: block; height: 40svh; }
+
+/* the lamp: stage pinned while the scene plays */
+.gl #dalga-kat { height: 250svh; padding: 0; }
+.gl .stage { position: sticky; top: 0; height: 100svh; display: block; max-width: none; margin: 0; overflow: hidden; }
+.gl .product { display: none; }
+.gl .copy { position: absolute; inset: 0; max-width: none; pointer-events: none; }
+/* GLOWA: real text over the canvas, lit with the lamp. Letters are boxes with the tracking as their margin
+   (no trailing space: optically centred). JS sets size and position. */
+.gl .gw { display: block; position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; line-height: 1;
+          font-weight: 300; font-size: 40px; color: #f2ebd4; opacity: var(--gw); will-change: transform, opacity; }
+.gl .gw span { display: inline-block; margin-right: .36em; will-change: transform; }
+.gl .gw span.e { margin-right: 0; }
+.gl .gw .gb { display: inline-block; width: 0; height: 0; }
+.gl .lede { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; white-space: nowrap;
+            font-size: clamp(.98rem, .86rem + .42vw, 1.3rem); line-height: 1.3; letter-spacing: .02em;
+            color: #ecdfcb; opacity: var(--ld); }
+.gl .lede .mask { padding-bottom: .12em; margin-bottom: -.12em; }
+.gl .hint { display: flex; position: absolute; left: 50%; bottom: calc(clamp(26px, 4.6svh, 52px) + env(safe-area-inset-bottom)); translate: -50% 0;
+            align-items: center; gap: .8em; font-size: clamp(12px, .55rem + .32vw, 14.5px); font-weight: 400; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; opacity: 0;
+            color: #f3eadc; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.hint .fine { display: none; }
+@media (hover: hover) and (pointer: fine) { .hint .fine { display: inline; } .hint .touch { display: none; } }
+
+/* closing scrolls over the lit room; the canvas draws its top edge as a soft fall into the dark */
+.gl #closing { padding-top: 46svh; min-height: 100svh; }
+.gl .close-in { position: relative; }
+
+@media (max-width: 700px) {
+  .brand em { display: none; }
+  .bottom { gap: 1rem; }
+  .close-row { gap: 1.2rem 2rem; }
+}
