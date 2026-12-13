@@ -1,9 +1,11 @@
 /*
   glowaUS — launch runtime.
-  One fixed canvas, native scroll. A small "director" maps the scroll position to scenes:
+  One fixed canvas. The page plays like a film: the opening waits for one tap (or click, key, wheel, swipe),
+  the ring lamp goes out and the slogan glows; from there the film drives the scroll position by itself
+  (the visitor cannot scroll). A small "director" maps that position to scenes:
     opening  (scroll 0)   the existing opening, unchanged: wordmark, ring lamp, slogan written by light
     through  [0, A)       the camera pushes into the glowing "o"; the dark lamp waits behind its opening
-    lamp     [A, B)       the studio photograph of Dalga Kat: a cool ghost in the dark; past a threshold (or a tap)
+    lamp     [A, B)       the studio photograph of Dalga Kat: a cool ghost in the dark; a moment after arrival
                           the lamp lights its own pixels, GLOWA comes up with the light; a slow push-in throughout
     closing  (the end)    the last screen of the lamp scene: the caption (slogan, Coming soon, the button) comes up
                           under the lit lamp, which rises just enough to stay clear of it
@@ -51,7 +53,6 @@
     exDark: 1,      // the dark lamp is drawn at its final level (a ghost of the photograph): no exposure lift
     adaptDip: .45,  // how far the eye closes down while the ring's light floods the frame
     bloom: 1.35,    // the ring's screen bloom at its strongest (as the tube crosses the frame edges)
-    ign: .14,       // lamp: ignition threshold (fraction of the lamp scene)
     hal: .15        // lamp: halation strength
   };
 
@@ -251,10 +252,13 @@
   var RL = {}, GW = {}, capEm = .7;
   var gwEl = document.getElementById('gw'), gwLet = gwEl ? Array.prototype.slice.call(gwEl.querySelectorAll('span')) : [];
   var gwBase = gwEl ? gwEl.querySelector('.gb') : null;
-  var hintEl = document.getElementById('hint'), copyEl = document.querySelector('.stage .copy');
+  var copyEl = document.querySelector('.stage .copy');
   var soonEl = document.querySelector('#opening .soon'), lastSoon = -1, lastCopy = -1;
   var closeEl = document.getElementById('closing'), topEl = document.querySelector('.top');
   var closeIn = closeEl ? closeEl.querySelector('.close-in') : null;
+  /* the Instagram glyph in the top bar takes its address from the main button */
+  var igEl = document.getElementById('ig'), ctaEl = document.getElementById('cta'), lastIg = -1;
+  if (igEl && ctaEl) igEl.href = ctaEl.href;
   var fontsReady = false;
   var measureCtx = document.createElement('canvas').getContext('2d');
 
@@ -347,7 +351,7 @@
   function flash2(u) { return u < .45 ? 0 : u < .50 ? .55 : u < .56 ? .06 : u < .62 ? .80 : 0; }
   function ember2(u) { return .10*smooth(u/.45)*(u > .62 ? .8 : 1); }
   function catch2(c) { if (c <= 0) return 0; var b = (c - .23)/.12; return (1 - Math.exp(-c/.07))*(1 + .16*Math.exp(-b*b)); }
-  var lamp2 = { on: false, tEv: -1e9, l0: 0, h0: 0, w0: 0 }, side2 = null;
+  var lamp2 = { on: false, tEv: -1e9, l0: 0, h0: 0, w0: 0 };
   function l2Light(t) {
     var u = t - lamp2.tEv;
     if (!lamp2.on) return Math.max(lamp2.l0*Math.exp(-u/.09), .07*lamp2.h0*Math.exp(-u/.45));
@@ -409,14 +413,23 @@
   function prog(id, y) { var s = SC[id]; return s ? clamp((y - s.top)/Math.max(1, s.bottom - s.top)) : 0; }
   function sceneAt(y) { var id = 'opening'; SCENES.forEach(function (s) { if (SC[s.id] && y >= SC[s.id].top && s.range !== 'point' && y > 0) id = s.id; }); return id; }
 
-  /* scroll, smoothed over dt (wheel steps become a glide; touch stays direct) */
-  var yS = null, TAU = coarse ? .05 : .085;
-  function scrollAt(dt) {
-    var y = window.scrollY || window.pageYOffset || 0;
-    if (yS === null || dt <= 0 || Math.abs(y - yS) > vhPx*1.2) yS = y;
-    else yS += (y - yS)*(1 - Math.exp(-dt/TAU));
-    if (Math.abs(y - yS) < .05) yS = y;
-    return yS;
+  /* =====================================================================
+     The film. The opening plays by itself and waits (state "wait"). One tap, click, key, wheel or swipe: the
+     ring lamp goes out and the slogan glows on its own. Then the ring relights, the camera goes in, the lamp
+     lights a moment after arrival, GLOWA comes up and the caption rises. The film owns the scroll position:
+     y(t) over the scenes measured above (seconds per part in FILM).
+     ===================================================================== */
+  var FILM = { neon: 2.3, through: 5.0, dark: -.3, drift: 5.0, caption: 1.7 };   // dark: the lamp's ember starts just before the camera settles
+  var film = { state: 'wait', want: false, wantTl: 0, t: 0, relit: false, lit: false }, yS = 0;
+  function filmEnd() { return FILM.neon + FILM.through + FILM.drift + FILM.caption; }
+  function smoother(x) { x = clamp(x); return x*x*x*(x*(6*x - 15) + 10); }
+  function filmY(u) {
+    var A = SC.lamp.top, C = Math.max(A, SC.closing.top), E = Math.max(C, SC.closing.bottom);
+    var a = FILM.neon, b = a + FILM.through, c = b + FILM.drift;
+    if (u <= a) return 0;
+    if (u < b) return A*smoother((u - a)/FILM.through);
+    if (u < c) return A + (C - A)*smooth((u - b)/FILM.drift);
+    return C + (E - C)*easeOut3((u - c)/FILM.caption);
   }
 
   /* =====================================================================
@@ -542,7 +555,7 @@
      ===================================================================== */
   var count = document.getElementById('count'), loaderEl = document.getElementById('loader');
   var loaderParts = loaderEl ? loaderEl.querySelectorAll('.count, small') : [];
-  var cueEl = document.getElementById('cue'), bead = cueEl ? cueEl.querySelector('.cue-l i') : null, cueH = 0;
+  var cueEl = document.getElementById('cue'), lastCue = -1;
   var sw = document.getElementById('switch');
   var rv = [];
   function add(sel, start, stagger, dur, dist) {
@@ -595,18 +608,27 @@
 
   function frame(t, dt) {
     if (failed) return;
-    var y = scrollAt(dt);
+    /* the film clock; it never flies into a room whose photograph is not there yet */
+    if (film.state === 'play') {
+      var gate = film.t >= FILM.neon - .3;
+      if (gate && texState === 'error') { failed = true; goStatic(); return; }
+      if (!(gate && texState === 'pending')) film.t += dt;
+      if (film.t >= filmEnd()) { film.t = filmEnd(); film.state = 'done'; }
+    }
+    var y = film.state === 'wait' ? 0 : filmY(film.t);
+    yS = y;
+    if (Math.abs((window.scrollY || window.pageYOffset || 0) - y) > .4) window.scrollTo(0, y);
     if (!PB && jobB) roomProgram(false);
-    var sT = SC.through, sL = SC.lamp;
+    var sT = SC.through;
     var s1 = clamp(y/Math.max(1, sT.bottom)), s2 = prog('lamp', y), s3 = prog('closing', y);
     var scene = sceneAt(y);
     if (scene !== lastScene) { lastScene = scene; renderSwitch(); }
 
-    /* opening clock: runs ahead if the visitor scrolls before the intro has settled */
-    var rate = (y > 2 && tl < TL.settled) ? 7 : 1;
-    tl += dt*rate;
+    /* opening clock: runs ahead if the visitor asks for the film before the intro has settled */
+    tl += dt*(film.want && film.state === 'wait' && tl < TL.settled ? 4 : 1);
     if (!ignited && tl >= TL.ignite) { ignited = true; setLamp(true, TL.ignite); }
-    if (s1 > .01 && ignited && !lamp.on && tl > TL.ignite + .5) setLamp(true, tl);   // a lit ring to travel through
+    if (film.state === 'wait' && film.want && tl >= TL.settled) { film.state = 'play'; film.t = 0; setLamp(false, tl); }   // the ring goes out, the slogan glows
+    if (film.state === 'play' && !film.relit && film.t >= FILM.neon - .3) { film.relit = true; if (!lamp.on) setLamp(true, tl); }   // a lit ring to travel through
     var calm = smooth(s1/.3);
     physics(dt, tl, calm);
     if (roomLoaded) roomRdy = Math.min(1, roomRdy + dt/.6);
@@ -618,12 +640,9 @@
     var cam = through(s1, tl, len, introZ);
     cam.after *= heat; cam.ghost[3] *= heat;
 
-    /* the product lamp: past the threshold it lights, above it it goes out; never inside the ring */
+    /* the product lamp lights as the camera settles, once */
     var inRoom = y >= roomTop();
-    if (inRoom && roomRdy > .6) {
-      var past = s2 >= TH.ign || y > sL.bottom;
-      if (side2 === null || past !== side2) { side2 = past; setLamp2(past, t); }
-    } else if (!inRoom) { if (lamp2.on) setLamp2(false, t); side2 = false; }
+    if (inRoom && roomRdy > .6 && !film.lit && film.t >= FILM.neon + FILM.through + FILM.dark) { film.lit = true; setLamp2(true, t); }
     var l2 = l2Light(t);
 
     if (s1 < TH.sw && !inRoom) drawOpening(tl, light, heat, len, cam);
@@ -632,16 +651,12 @@
 
     /* DOM */
     uiOpening(tl, light);
-    var cueT = tl - (TL.soon + .9);
+    /* the cue (Tap / Click) breathes while the opening waits and leaves with the tap */
     if (cueEl) {
-      var co = expoOut(clamp(cueT/1.4))*(1 - smooth(y/(vhPx*.1)));
-      cueEl.style.opacity = co.toFixed(3);
-      if (bead && co > 0) {
-        if (!cueH) cueH = bead.parentNode.clientHeight || 46;
-        var ph = ((cueT % 2.6) + 2.6) % 2.6/2.6, bp = smooth(ph/.8);
-        bead.style.transform = 'translate3d(0,' + (-14 + bp*(cueH + 14)).toFixed(1) + 'px,0)';
-        bead.style.opacity = (Math.sin(Math.PI*Math.min(1, ph/.8))*(.35 + .65*clamp(light))).toFixed(3);
-      }
+      var cueT = tl - (TL.soon + .9);
+      var co = expoOut(clamp(cueT/1.4))*(.66 + .34*Math.cos(Math.max(0, cueT - 1.4)*2.4))*(film.want ? 1 - smooth((tl - film.wantTl)/.35) : 1);
+      co = Math.round(co*50)/50;
+      if (co !== lastCue) { lastCue = co; cueEl.style.opacity = co; }
     }
     var glare = cam.veil + cam.after*.5;
     setLum(inRoom ? clamp(l2) : Math.max(clamp(light), clamp(glare)));
@@ -652,9 +667,10 @@
     trackLetters(lamp2.on && inRoom ? 1 - gw : 0);
     var so = Math.round((1 - smooth(y/(vhPx*.16)))*50)/50;
     if (soonEl && so !== lastSoon) { lastSoon = so; soonEl.style.opacity = so; }
+    var ig = Math.round(expoOut(clamp((tl - TL.nav)/1.2))*(1 - smooth(s3/.5))*50)/50;
+    if (igEl && ig !== lastIg) { lastIg = ig; igEl.style.opacity = ig; igEl.style.visibility = ig < .04 ? 'hidden' : 'visible'; }
     var cp = inRoom ? 1 : 0;
     if (copyEl && cp !== lastCopy) { lastCopy = cp; copyEl.style.opacity = cp; }
-    if (hintEl) hintEl.style.opacity = (smooth((s2 - .015)/.05)*(1 - smooth((s2 - TH.ign + .045)/.04))*(1 - clamp(l2))*(inRoom ? roomRdy : 0)).toFixed(3);
   }
 
   function drawOpening(tl, light, heat, len, cam) {
@@ -714,13 +730,20 @@
     if (inRoom) placeCopy(z, yOff);
   }
 
-  /* ---------- tap / click / keys: the lamp of the scene in view ---------- */
-  function toggle() {
-    var y = yS === null ? (window.scrollY || 0) : yS;
-    if (SC.lamp && y >= roomTop()) { if (roomRdy > .6) setLamp2(!lamp2.on, tReal); return; }
-    if (y < (SC.through ? SC.through.bottom*.25 : 1) && tl > TL.ignite + .5) setLamp(!lamp.on, tl);
+  /* ---------- one tap (click, key, wheel, swipe) asks for the film; on the last screen a tap switches the lamp ---------- */
+  function act(switchToo) {
+    if (film.state === 'wait') { if (!film.want) { film.want = true; film.wantTl = tl; } return; }
+    if (film.state === 'done' && switchToo && roomRdy > .6) setLamp2(!lamp2.on, tReal);
   }
+  function toggle() { act(true); }
   api.toggle = toggle;
+  /* keyboard focus reaches the caption before the film has played: go straight to the last screen */
+  function finish() {
+    if (film.state === 'done') return;
+    tl = Math.max(tl, TL.settled); ignited = true;
+    film.state = 'done'; film.want = true; film.t = filmEnd(); film.relit = film.lit = true;
+    setLamp2(true, tReal); renderSwitch();
+  }
 
   function startAssets(cb) {
     var done = false;
@@ -738,13 +761,13 @@
     function rc(el) { if (!el) return null; var q = el.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom].map(rn); }
     return { scenes: SCENES.map(function (s) { return { id: s.id, top: SC[s.id].top, bottom: SC[s.id].bottom }; }),
              docHeight: docH, textures: texState === 'ready' ? 'ready' : 'pending', textureState: texState,
-             ignite: SC.lamp.top + TH.ign*(SC.lamp.bottom - SC.lamp.top),
+             film: { state: film.state, t: Math.round(film.t*1000)/1000, length: filmEnd() },
              layout: r.wide ? r.layout : 'phone', photo: { size: PT.size, w: PT.w, h: PT.h },
              push: Math.round(z*1000)/1000,
              lamp: { on: lamp2.on, light: Math.round(l2Light(tReal)*1000)/1000, wordmark: Math.round(gwAt(tReal)*1000)/1000 },
              css: { photo: box(r.x, r.y, r.x + r.w, r.y + r.h), shade: box(r.shade.x0, r.shade.y0, r.shade.x1, r.shade.y1),
                     lamp: box(r.shade.x0, r.shade.y0, r.shade.x1, r.lampY1), shadeFrac: Math.round(r.shadeW*z/G.W*1000)/1000 },
-             text: { wordmark: rc(gwEl), wordmarkPx: GW.fs ? rn(GW.fs) : 0, hint: rc(hintEl), caption: rc(closeIn), header: rc(topEl && topEl.querySelector('.brand')) },
+             text: { wordmark: rc(gwEl), wordmarkPx: GW.fs ? rn(GW.fs) : 0, cue: rc(cueEl), ig: rc(igEl), caption: rc(closeIn), header: rc(topEl && topEl.querySelector('.brand')) },
              quality: { level: QL, pinned: QL_PIN !== null, steps: [stepsA()], dust: dustN(), pixels: G.W*G.H },
              viewport: { w: innerWidth, h: innerHeight, canvas: [G.W, G.H] },
              renderer: e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'n/a' };
@@ -790,13 +813,29 @@
   addEventListener('load', measure);
   addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { cur.tx = e.clientX/innerWidth; cur.ty = e.clientY/innerHeight; } });
   document.addEventListener('pointerleave', function () { cur.tx = .5; cur.ty = .5; });
-  /* a click lights the lamp in view (to the last screen), never on links, buttons or the closing caption.
-     Keyboard: Space and Enter keep their native meaning; the focusable switch toggles. */
+  /* a click asks for the film (on the last screen it switches the lamp), never on links, buttons or the caption */
   document.addEventListener('click', function (e) {
     var el = e.target;
     if (el.closest && el.closest('a, button, .close-in')) return;
     toggle();
   });
   sw.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+  /* the visitor cannot scroll: a wheel, a swipe or a scroll key asks for the film instead */
+  addEventListener('wheel', function (e) { if (!e.ctrlKey && Math.abs(e.deltaY) > 2) act(false); }, { passive: true });
+  var ty0 = null;
+  addEventListener('touchstart', function (e) { ty0 = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', function (e) {
+    if (failed || e.touches.length !== 1) return;                                   // the static page scrolls; pinch-zoom stays
+    if (window.visualViewport && window.visualViewport.scale > 1.01) return;       // zoomed in: panning stays
+    if (e.cancelable) e.preventDefault();
+    if (ty0 !== null && Math.abs(e.touches[0].clientY - ty0) > 24) act(false);
+  }, { passive: false });
+  addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (failed || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (el.closest && el.closest('a, button, input, textarea, select'))) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(true); }
+    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); act(false); }
+  });
+  if (closeEl) closeEl.addEventListener('focusin', finish);
   renderSwitch();
 })();

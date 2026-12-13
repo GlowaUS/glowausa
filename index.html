@@ -40,10 +40,12 @@
 
   <header class="top">
     <span class="mask"><span class="rv brand">glowaUS<em>Sculptural Lighting</em></span></span>
+    <!-- Instagram, top right while the film plays. The script copies its address from the main button (#cta): one place to change. -->
+    <a class="ig" id="ig" aria-label="glowaUS on Instagram"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg></a>
   </header>
 
   <main>
-    <!-- Scene 0: the opening. In the light scene the canvas draws wordmark and slogan. -->
+    <!-- Scene 0: the opening. In the light scene the canvas draws wordmark and slogan; one tap starts the film. -->
     <section id="opening" data-scene="opening" aria-labelledby="h-brand">
       <div>
         <h1 id="h-brand" class="wordmark"><span class="fw">gl<b>o</b>waUS</span></h1>
@@ -55,11 +57,11 @@
           <span class="mask"><small id="loaderLabel">Warming the filament</small></span>
         </div>
         <p class="soon"><span class="mask"><span class="rv">Coming soon</span></span></p>
-        <div class="cue" id="cue" aria-hidden="true"><span class="cue-t">Scroll</span><span class="cue-l"><i></i></span></div>
+        <div class="cue" id="cue" aria-hidden="true"><span class="cue-t"><span class="touch">Tap</span><span class="fine">Click</span></span></div>
       </div>
     </section>
 
-    <!-- Scene 1: through the ring. Scroll length only. -->
+    <!-- Scene 1: through the ring. Length only (the film drives the scroll position). -->
     <section id="through" data-scene="through" aria-hidden="true"></section>
 
     <!-- Scene 2: the lamp. The light scene draws the studio photograph; GLOWA is presentational (the h1 names the brand). -->
@@ -74,7 +76,6 @@
         </picture>
         <div class="copy">
           <p class="gw" id="gw" aria-hidden="true"><i class="gb"></i><span>G</span><span>L</span><span>O</span><span>W</span><span class="e">A</span></p>
-          <p class="hint" id="hint" aria-hidden="true"><span><span class="touch">Tap</span><span class="fine">Click</span> to light it, or keep scrolling</span></p>
         </div>
       </div>
     </section>

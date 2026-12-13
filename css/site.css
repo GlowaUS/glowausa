@@ -1,7 +1,8 @@
 /*
   glowaUS — Dalga Kat launch
   Default styles are the static page (no JS, no WebGL, reduced motion): a quiet, typeset page.
-  html.gl switches to the scroll-driven light scene: one fixed canvas, the DOM keeps the real content.
+  html.gl switches to the light scene: one fixed canvas, the DOM keeps the real content. It plays like a film
+  after one tap; the visitor does not scroll (the script drives the scroll position).
 */
 :root {
   --font: "Jost", "Avenir Next", "Futura", "Century Gothic", system-ui, sans-serif;
@@ -31,6 +32,7 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
        font-size: .95rem; letter-spacing: .02em; opacity: calc(.45 + .55 * var(--lum)); }
 .brand { letter-spacing: .06em; }
 .brand em { font-style: normal; opacity: .55; margin-left: .7em; }
+.ig { display: none; }
 .mask { display: block; overflow: hidden; }
 .rv { display: block; }
 
@@ -46,7 +48,7 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
         opacity: calc(.5 + .4 * var(--lum)); }
 .soon .mask { overflow: visible; clip-path: inset(-1em -1em -.55em -1em); }
 .soon .rv { display: flex; align-items: center; gap: .9em; }
-.loader, .cue, .hint { display: none; }
+.loader, .cue { display: none; }
 
 /* ---------- product (static: the photograph) ---------- */
 #through { display: none; }
@@ -79,11 +81,16 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 /* =====================================================================
    html.gl: the light scene. Canvas fixed behind; sections give the scroll length.
    ===================================================================== */
-.gl { --lum: 0; --gw: 0; --hb: 1; }
-.gl body { -webkit-tap-highlight-color: transparent; }
+.gl { --lum: 0; --gw: 0; --hb: 1; overflow: hidden; overscroll-behavior: none; }
+.gl body { -webkit-tap-highlight-color: transparent; touch-action: pinch-zoom; }
 .gl #gl { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; cursor: pointer; }
 .gl main { position: relative; z-index: 1; }
-.gl .top { position: fixed; opacity: calc((.45 + .55 * var(--lum)) * var(--hb)); }
+.gl .top { position: fixed; opacity: calc(.45 + .55 * var(--lum)); }
+.gl .top .mask { opacity: var(--hb); }
+/* Instagram glyph, top right: a 44 px target around a 24 px mark; the script fades it in and takes it away on the last screen */
+.gl .ig { display: block; margin: -10px -10px 0 0; padding: 10px; line-height: 0; color: inherit; pointer-events: auto; opacity: 0; visibility: hidden; }
+.gl .ig svg { display: block; }
+.gl .ig:focus-visible { outline: 2px solid var(--cream); outline-offset: 0; border-radius: 12px; }
 .gl #opening, .gl .stage { -webkit-user-select: none; user-select: none; }
 
 /* opening: the canvas draws wordmark and slogan; DOM keeps them for readers */
@@ -96,17 +103,13 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .count { font-weight: 300; font-size: clamp(3.2rem, 7.4vw, 7rem); line-height: .86; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .loader small { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; opacity: .6; padding-bottom: .5em; white-space: nowrap; }
 
-/* scroll cue: a hairline with a bead of the lamp's light running down it.
-   Solid fills only: a first gradient paint mid-animation costs a GPU shader compile (a visible hitch) */
-.gl .cue { display: flex; flex-direction: column; align-items: center; gap: .8rem; margin-bottom: .1em; opacity: 0; }
-.cue-t { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; margin-right: -.34em; opacity: calc(.42 + .3 * var(--lum)); }
-.cue-l { position: relative; display: block; width: 1px; height: clamp(38px, 5.4svh, 56px); overflow: hidden;
-         background: rgba(239, 230, 216, .16); }
-.cue-l i { position: absolute; left: -1px; top: 0; width: 3px; height: 14px; border-radius: 2px;
-           background: #ffdca0;
-           box-shadow: 0 0 10px 2px rgba(255, 180, 90, calc(.15 + .5 * var(--lum))); }
+/* the cue: one word, bottom right, breathing while the opening waits for the tap */
+.gl .cue { display: block; margin-bottom: .3em; opacity: 0; }
+.cue-t { font-size: clamp(.74rem, .68rem + .2vw, .88rem); letter-spacing: .34em; text-transform: uppercase; margin-right: -.34em; }
+.cue .fine { display: none; }
+@media (hover: hover) and (pointer: fine) { .cue .fine { display: inline; } .cue .touch { display: none; } }
 
-/* through the ring: no content of its own, only scroll length */
+/* through the ring: no content of its own, only length */
 .gl #through { display: block; height: 40svh; }
 
 /* the lamp: stage pinned while the scene plays */
@@ -121,11 +124,6 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .gl .gw span { display: inline-block; margin-right: .36em; will-change: transform; }
 .gl .gw span.e { margin-right: 0; }
 .gl .gw .gb { display: inline-block; width: 0; height: 0; }
-.gl .hint { display: flex; position: absolute; left: 50%; bottom: calc(clamp(26px, 4.6svh, 52px) + env(safe-area-inset-bottom)); translate: -50% 0;
-            align-items: center; gap: .8em; font-size: clamp(12px, .55rem + .32vw, 14.5px); font-weight: 400; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; opacity: 0;
-            color: #f3eadc; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
-.hint .fine { display: none; }
-@media (hover: hover) and (pointer: fine) { .hint .fine { display: inline; } .hint .touch { display: none; } }
 
 /* closing: the last screen of the lamp scene. The section overlaps the pinned stage; its caption sits at the
    bottom and comes up under the lamp. The canvas lifts the lamp clear of it and lets the table fall into the dark. */
