@@ -1,13 +1,14 @@
 /*
   glowaUS — launch runtime.
-  One fixed canvas. The page plays like a film: the opening waits for one tap (or click, key, wheel, swipe),
-  the ring lamp goes out and the slogan glows; from there the film drives the scroll position by itself
+  One fixed canvas. The page plays like a film: the opening is dark, the ring lamp comes down on its cord as an
+  orange neon ring and the slogan is written in the same neon; then it waits for one tap (or click, key, wheel,
+  swipe). The tap lights the ring and, a beat later, the film drives the scroll position by itself
   (the visitor cannot scroll). A small "director" maps that position to scenes:
-    opening  (scroll 0)   the existing opening, unchanged: wordmark, ring lamp, slogan written by light
+    opening  (scroll 0)   the dark wall, the wordmark as a ghost, the neon ring and slogan; lit by the tap
     through  [0, A)       the camera pushes into the glowing "o"; the dark lamp waits behind its opening
     lamp     [A, B)       the studio photograph of Dalga Kat: a cool ghost in the dark; a moment after arrival
                           the lamp lights its own pixels, GLOWA comes up with the light; a slow push-in throughout
-    closing  (the end)    the last screen of the lamp scene: the caption (slogan, Coming soon, the button) comes up
+    closing  (the end)    the last screen of the lamp scene: the caption (slogan, Coming soon, Etsy and Instagram) comes up
                           under the lit lamp, which rises just enough to stay clear of it
   New scenes: add a <section data-scene="id"> and an entry in SCENES; give it a draw hook.
   Capture mode (?capture=1): nothing runs on real time; window.__glow.render(t) draws one frame.
@@ -39,10 +40,14 @@
   root.classList.add('gl');
   if (!CAPTURE && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-  /* ---------- opening timeline (s) — identical to the live page ---------- */
+  /* ---------- opening timeline (s) ----------
+     load/out: the loader counts and leaves; drop0/dropDur: the neon ring comes down on its cord (hang: it hangs);
+     nav: the header; slog: the slogan is written in neon; soon: "Coming soon" (the cue follows .9 s later);
+     zoomDur: the slow camera settle of the whole intro; settled: the opening waits, a request starts the film */
   var TL = QUICK
-    ? { load: .35, out: .4, drop0: 0,   dropDur: 0,    ignite: .45, nav: .9,  slog: 1.1, soon: 2.9, zoomDur: 2.4 }
-    : { load: .9,  out: .9, drop0: 1.0, dropDur: 1.35, ignite: 2.4, nav: 2.9, slog: 3.2, soon: 5.1, zoomDur: 5.2 };
+    ? { load: .35, out: .4, drop0: 0,   dropDur: 0,    nav: .6,  slog: .8,  soon: 2.6, zoomDur: 2.4 }
+    : { load: .9,  out: .9, drop0: 1.0, dropDur: 1.35, nav: 2.4, slog: 2.7, soon: 4.6, zoomDur: 5.2 };
+  TL.hang = TL.drop0 + TL.dropDur;
   TL.settled = TL.soon + 1.3;
 
   /* ---------- scene-1/2 design constants ---------- */
@@ -256,9 +261,13 @@
   var soonEl = document.querySelector('#opening .soon'), lastSoon = -1, lastCopy = -1;
   var closeEl = document.getElementById('closing'), topEl = document.querySelector('.top');
   var closeIn = closeEl ? closeEl.querySelector('.close-in') : null;
-  /* the Instagram glyph in the top bar takes its address from the main button */
-  var igEl = document.getElementById('ig'), ctaEl = document.getElementById('cta'), lastIg = -1;
-  if (igEl && ctaEl) igEl.href = ctaEl.href;
+  /* the top-bar links (Etsy, the Instagram glyph) take their addresses from the closing buttons */
+  var igEl = document.getElementById('ig'), etsyEl = document.getElementById('etsy'), lastIg = -1;
+  var topLinks = [[etsyEl, 'cta-etsy'], [igEl, 'cta-ig']].filter(function (p) {
+    var src = document.getElementById(p[1]);
+    if (p[0] && src) p[0].setAttribute('href', src.getAttribute('href'));
+    return !!p[0];
+  }).map(function (p) { return p[0]; });
   var fontsReady = false;
   var measureCtx = document.createElement('canvas').getContext('2d');
 
@@ -333,16 +342,20 @@
   }
 
   /* =====================================================================
-     Lamps. The ring (opening) and the product lamp share one character:
-     ignition flickers like a filament, switching off cools like an ember.
+     Lamps. The ring (opening) and the product lamp share one character: ignition flickers like a filament;
+     the product lamp, switched off on the last screen, cools like an ember.
      ===================================================================== */
   function flick(u) { return u < 0 ? 0 : u < .05 ? .9 : u < .16 ? .06 : u < .24 ? 1 : u < .30 ? .3 : 1 + .28*Math.exp(-(u - .30)/.35); }
   function warm(u)  { return u < 0 ? 0 : u < .05 ? .9 : u < .16 ? .35 : u < .24 ? 1 : u < .30 ? .6 : 1; }
-  var lamp = { on: false, tEv: -1e9, l0: 0, h0: 0, g0: 0 }, ignited = false;
-  function lightAt(t) { var u = t - lamp.tEv; return lamp.on ? flick(u) : lamp.l0*Math.exp(-u/.09); }
-  function heatAt(t)  { var u = t - lamp.tEv; return lamp.on ? warm(u) : lamp.h0*Math.exp(-u/.5); }
-  function glowAt(t) { var u = t - lamp.tEv; return lamp.on ? lamp.g0*Math.exp(-u/.15) : 1 - (1 - lamp.g0)*Math.exp(-Math.max(u - .2, 0)/.55); }
-  function setLamp(on, t) { var l = lightAt(t), h = heatAt(t), g = ignited ? glowAt(t) : 0; lamp.l0 = Math.min(l, 1); lamp.h0 = h; lamp.g0 = g; lamp.on = on; lamp.tEv = t; renderSwitch(); }
+  /* The ring stands by as orange neon until the visitor's request: no light on the room, a low fixed heat (the
+     tube glows orange, the wordmark stays a ghost), the slogan in the same neon (glow 1). ignite() lights it with
+     the filament flicker; the slogan's neon gives way to the light within a few tenths of a second. */
+  var NEON_HEAT = .04;
+  var lamp = { on: false, tEv: 0 };
+  function lightAt(t) { return lamp.on ? flick(t - lamp.tEv) : 0; }
+  function heatAt(t)  { return lamp.on ? Math.max(warm(t - lamp.tEv), NEON_HEAT) : NEON_HEAT; }
+  function glowAt(t)  { return lamp.on ? Math.exp(-(t - lamp.tEv)/.15) : 1; }
+  function ignite(t) { if (lamp.on) return; lamp.on = true; lamp.tEv = t; renderSwitch(); }
 
   /* The product lamp's ignition (~1.2 s, never blocks scrolling): a deep red ember in the hottest bands of the
      shade while the room stays dark, a short flicker and a dark beat, then it catches with ~12% overshoot and
@@ -369,12 +382,12 @@
     lamp2.l0 = Math.min(l, 1.2); lamp2.h0 = clamp(l); lamp2.on = on; lamp2.tEv = t; renderSwitch();
   }
 
-  /* pendulum: the cursor pulls the target angle; settles while we fly into the ring */
+  /* pendulum: once the ring hangs the cursor pulls the target angle; settles while we fly into the ring */
   var th = QUICK ? -.02 : -.105, om = 0;
   var cur = { x: .5, y: .5, tx: .5, ty: .5 };
   function physics(dt, t, calm) {
     var target = (.0035*Math.sin(t*.7) + .0025*Math.sin(t*1.31 + 1.))*(1 - calm);
-    if (t > TL.ignite + .6) {
+    if (t > TL.hang + .6) {
       var a = Math.min(1, dt*5);
       cur.x += (cur.tx - cur.x)*a; cur.y += (cur.ty - cur.y)*a;
       target += (cur.x - .5)*2*.036*(1 - calm);
@@ -415,17 +428,19 @@
 
   /* =====================================================================
      The film. The opening plays by itself and waits (state "wait"). One tap, click, key, wheel or swipe: the
-     ring lamp goes out and the slogan glows on its own. Then the ring relights, the camera goes in, the lamp
+     ring lamp lights (wordmark and slogan lit by it) and, a beat later, the camera goes in; the product lamp
      lights a moment after arrival, GLOWA comes up and the caption rises. The film owns the scroll position:
      y(t) over the scenes measured above (seconds per part in FILM).
      ===================================================================== */
-  var FILM = { neon: 2.3, through: 5.0, dark: -.3, drift: 5.0, caption: 1.7 };   // dark: the lamp's ember starts just before the camera settles
-  var film = { state: 'wait', want: false, wantTl: 0, t: 0, relit: false, lit: false }, yS = 0;
-  function filmEnd() { return FILM.neon + FILM.through + FILM.drift + FILM.caption; }
+  /* ignite: from the request (the ring lights) to the start of the flight; dark: the product lamp's ember starts
+     just before the camera settles */
+  var FILM = { ignite: 1.0, through: 5.0, dark: -.3, drift: 5.0, caption: 1.7 };
+  var film = { state: 'wait', want: false, wantTl: 0, t: 0, lit: false }, yS = 0;
+  function filmEnd() { return FILM.ignite + FILM.through + FILM.drift + FILM.caption; }
   function smoother(x) { x = clamp(x); return x*x*x*(x*(6*x - 15) + 10); }
   function filmY(u) {
     var A = SC.lamp.top, C = Math.max(A, SC.closing.top), E = Math.max(C, SC.closing.bottom);
-    var a = FILM.neon, b = a + FILM.through, c = b + FILM.drift;
+    var a = FILM.ignite, b = a + FILM.through, c = b + FILM.drift;
     if (u <= a) return 0;
     if (u < b) return A*smoother((u - a)/FILM.through);
     if (u < c) return A + (C - A)*smooth((u - b)/FILM.drift);
@@ -610,7 +625,7 @@
     if (failed) return;
     /* the film clock; it never flies into a room whose photograph is not there yet */
     if (film.state === 'play') {
-      var gate = film.t >= FILM.neon - .3;
+      var gate = film.t >= FILM.ignite - .3;
       if (gate && texState === 'error') { failed = true; goStatic(); return; }
       if (!(gate && texState === 'pending')) film.t += dt;
       if (film.t >= filmEnd()) { film.t = filmEnd(); film.state = 'done'; }
@@ -626,9 +641,7 @@
 
     /* opening clock: runs ahead if the visitor asks for the film before the intro has settled */
     tl += dt*(film.want && film.state === 'wait' && tl < TL.settled ? 4 : 1);
-    if (!ignited && tl >= TL.ignite) { ignited = true; setLamp(true, TL.ignite); }
-    if (film.state === 'wait' && film.want && tl >= TL.settled) { film.state = 'play'; film.t = 0; setLamp(false, tl); }   // the ring goes out, the slogan glows
-    if (film.state === 'play' && !film.relit && film.t >= FILM.neon - .3) { film.relit = true; if (!lamp.on) setLamp(true, tl); }   // a lit ring to travel through
+    if (film.state === 'wait' && film.want && tl >= TL.settled) { film.state = 'play'; film.t = 0; ignite(tl); }   // the ring lights; the flight follows
     var calm = smooth(s1/.3);
     physics(dt, tl, calm);
     if (roomLoaded) roomRdy = Math.min(1, roomRdy + dt/.6);
@@ -642,7 +655,7 @@
 
     /* the product lamp lights as the camera settles, once */
     var inRoom = y >= roomTop();
-    if (inRoom && roomRdy > .6 && !film.lit && film.t >= FILM.neon + FILM.through + FILM.dark) { film.lit = true; setLamp2(true, t); }
+    if (inRoom && roomRdy > .6 && !film.lit && film.t >= FILM.ignite + FILM.through + FILM.dark) { film.lit = true; setLamp2(true, t); }
     var l2 = l2Light(t);
 
     if (s1 < TH.sw && !inRoom) drawOpening(tl, light, heat, len, cam);
@@ -667,8 +680,12 @@
     trackLetters(lamp2.on && inRoom ? 1 - gw : 0);
     var so = Math.round((1 - smooth(y/(vhPx*.16)))*50)/50;
     if (soonEl && so !== lastSoon) { lastSoon = so; soonEl.style.opacity = so; }
+    /* the top-bar links come in with the header and leave on the last screen (its buttons take over) */
     var ig = Math.round(expoOut(clamp((tl - TL.nav)/1.2))*(1 - smooth(s3/.5))*50)/50;
-    if (igEl && ig !== lastIg) { lastIg = ig; igEl.style.opacity = ig; igEl.style.visibility = ig < .04 ? 'hidden' : 'visible'; }
+    if (ig !== lastIg) {
+      lastIg = ig;
+      for (var k = 0; k < topLinks.length; k++) { topLinks[k].style.opacity = ig; topLinks[k].style.visibility = ig < .04 ? 'hidden' : 'visible'; }
+    }
     var cp = inRoom ? 1 : 0;
     if (copyEl && cp !== lastCopy) { lastCopy = cp; copyEl.style.opacity = cp; }
   }
@@ -688,7 +705,7 @@
     set1(P, 'uFs', G.fs);
     var st = tl - TL.slog, slAll = clamp((st - G.slSweep*.8)/.9); slAll = slAll*slAll*(3 - 2*slAll);
     set1(P, 'uSlT', st); set1(P, 'uSlAll', slAll); set1(P, 'uSlFade', 1);
-    set1(P, 'uGlow', (ignited ? glowAt(tl) : 0)*slAll);
+    set1(P, 'uGlow', glowAt(tl));                              // the shader lights the neon where the slogan is written
     set1(P, 'uSlTop', G.slTop); set1(P, 'uSlBot', G.slBot); set1(P, 'uSlSplit', G.slSplit); set1(P, 'uSlSoft', G.slSoft);
     set4(P, 'uSlA', G.slA[0], G.slA[1], G.slA[2], G.slA[3]); set4(P, 'uSlB', G.slB[0], G.slB[1], G.slB[2], G.slB[3]);
     set1(P, 'uAper', cam.aper); set1(P, 'uPass', cam.pass); set1(P, 'uDust', cam.dust);
@@ -740,8 +757,8 @@
   /* keyboard focus reaches the caption before the film has played: go straight to the last screen */
   function finish() {
     if (film.state === 'done') return;
-    tl = Math.max(tl, TL.settled); ignited = true;
-    film.state = 'done'; film.want = true; film.t = filmEnd(); film.relit = film.lit = true;
+    tl = Math.max(tl, TL.settled); ignite(tl);
+    film.state = 'done'; film.want = true; film.t = filmEnd(); film.lit = true;
     setLamp2(true, tReal); renderSwitch();
   }
 
@@ -765,9 +782,11 @@
              layout: r.wide ? r.layout : 'phone', photo: { size: PT.size, w: PT.w, h: PT.h },
              push: Math.round(z*1000)/1000,
              lamp: { on: lamp2.on, light: Math.round(l2Light(tReal)*1000)/1000, wordmark: Math.round(gwAt(tReal)*1000)/1000 },
+             ring: { on: lamp.on, light: Math.round(lightAt(tl)*1000)/1000, heat: Math.round(heatAt(tl)*1000)/1000, neon: Math.round(glowAt(tl)*1000)/1000, tl: Math.round(tl*1000)/1000 },
+             timeline: { quick: QUICK, opening: JSON.parse(JSON.stringify(TL)), film: JSON.parse(JSON.stringify(FILM)) },
              css: { photo: box(r.x, r.y, r.x + r.w, r.y + r.h), shade: box(r.shade.x0, r.shade.y0, r.shade.x1, r.shade.y1),
                     lamp: box(r.shade.x0, r.shade.y0, r.shade.x1, r.lampY1), shadeFrac: Math.round(r.shadeW*z/G.W*1000)/1000 },
-             text: { wordmark: rc(gwEl), wordmarkPx: GW.fs ? rn(GW.fs) : 0, cue: rc(cueEl), ig: rc(igEl), caption: rc(closeIn), header: rc(topEl && topEl.querySelector('.brand')) },
+             text: { wordmark: rc(gwEl), wordmarkPx: GW.fs ? rn(GW.fs) : 0, cue: rc(cueEl), ig: rc(igEl), etsy: rc(etsyEl), caption: rc(closeIn), header: rc(topEl && topEl.querySelector('.brand')) },
              quality: { level: QL, pinned: QL_PIN !== null, steps: [stepsA()], dust: dustN(), pixels: G.W*G.H },
              viewport: { w: innerWidth, h: innerHeight, canvas: [G.W, G.H] },
              renderer: e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'n/a' };

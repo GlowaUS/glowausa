@@ -40,8 +40,8 @@
 
   <header class="top">
     <span class="mask"><span class="rv brand">glowaUS<em>Sculptural Lighting</em></span></span>
-    <!-- Instagram, top right while the film plays. The script copies its address from the main button (#cta): one place to change. -->
-    <a class="ig" id="ig" aria-label="glowaUS on Instagram"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg></a>
+    <!-- Etsy and Instagram, top right while the film plays. The script copies their addresses from the closing buttons (#cta-etsy, #cta-ig): one place to change. -->
+    <span class="links"><a class="etsy" id="etsy">Etsy</a><a class="ig" id="ig" aria-label="glowaUS on Instagram"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none"/></svg></a></span>
   </header>
 
   <main>
@@ -80,13 +80,16 @@
       </div>
     </section>
 
-    <!-- Closing: the caption comes up under the lit lamp. The button label and URL live only here. -->
+    <!-- Closing: the caption comes up under the lit lamp. The two links' labels and addresses live only here. -->
     <section id="closing" data-scene="closing" aria-labelledby="h-close">
       <div class="close-in">
         <h2 id="h-close" class="close-slogan"><span>Some lights you</span> <span>don't want to turn off.</span></h2>
         <div class="close-row">
           <p class="soon">Coming soon</p>
-          <a class="cta" id="cta" href="https://www.instagram.com/glowa.us/">Follow on Instagram</a>
+          <div class="ctas">
+            <a class="cta" id="cta-etsy" href="https://glowaus.etsy.com">Etsy</a>
+            <a class="cta cta-alt" id="cta-ig" href="https://www.instagram.com/glowa.us/">Instagram</a>
+          </div>
         </div>
       </div>
     </section>

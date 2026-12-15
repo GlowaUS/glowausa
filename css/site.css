@@ -32,7 +32,7 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
        font-size: .95rem; letter-spacing: .02em; opacity: calc(.45 + .55 * var(--lum)); }
 .brand { letter-spacing: .06em; }
 .brand em { font-style: normal; opacity: .55; margin-left: .7em; }
-.ig { display: none; }
+.links { display: none; }
 .mask { display: block; overflow: hidden; }
 .rv { display: block; }
 
@@ -65,12 +65,18 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .close-slogan span { display: block; }
 .close-row { margin-top: clamp(28px, 5svh, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2.6rem; }
 .close-row .soon { margin: 0; display: flex; align-items: center; gap: .9em; opacity: .9; }
-/* the page's main action: a filled pill in the lamp's cream, at least 48 px tall */
-.cta { display: inline-flex; align-items: center; justify-content: center; gap: .85em; min-height: 52px; padding: .9em 1.9em; border: 0; border-radius: 999px;
+/* the page's two links, one row of two pills of equal width: Etsy filled in the lamp's cream, Instagram outlined.
+   52 px tall; the side padding narrows on small phones (both still fit at 320 px); the left side also carries the
+   tracking after the last letter so the label sits centred */
+.ctas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
+.cta { --cx: clamp(1em, 25vw - 4.8em, 1.9em);
+       display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .9em var(--cx) .9em calc(var(--cx) + .2em);
+       border: 1px solid #efe6d8; border-radius: 999px; white-space: nowrap;
        font-size: .86rem; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; line-height: 1;
-       background: #efe6d8; color: #17120f; box-shadow: 0 0 28px rgba(255, 190, 110, .18); transition: background-color .25s, box-shadow .25s; }
-.cta::after { content: ""; width: 1.6em; height: 1px; background: currentColor; opacity: .75; }
-.cta:hover { background: #ffdca0; box-shadow: 0 0 36px rgba(255, 190, 110, .32); }
+       background: #efe6d8; color: #17120f; box-shadow: 0 0 28px rgba(255, 190, 110, .18); transition: background-color .25s, border-color .25s, box-shadow .25s; }
+.cta:hover { background: #ffdca0; border-color: #ffdca0; box-shadow: 0 0 36px rgba(255, 190, 110, .32); }
+.cta-alt { background: transparent; color: var(--cream); border-color: rgba(239, 230, 216, .55); box-shadow: none; }
+.cta-alt:hover { background: rgba(239, 230, 216, .08); border-color: var(--cream); box-shadow: none; }
 .cta:focus-visible, .sr-switch:focus-visible { outline: 2px solid var(--cream); outline-offset: 5px; }
 
 .sr-switch { position: fixed; left: 50%; bottom: 14px; translate: -50% 0; z-index: 5; padding: .5rem 1rem; border: 1px solid currentColor; border-radius: 999px;
@@ -87,10 +93,14 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .gl main { position: relative; z-index: 1; }
 .gl .top { position: fixed; opacity: calc(.45 + .55 * var(--lum)); }
 .gl .top .mask { opacity: var(--hb); }
-/* Instagram glyph, top right: a 44 px target around a 24 px mark; the script fades it in and takes it away on the last screen */
-.gl .ig { display: block; margin: -10px -10px 0 0; padding: 10px; line-height: 0; color: inherit; pointer-events: auto; opacity: 0; visibility: hidden; }
+/* top right: Etsy (the brand's small type) and the Instagram glyph, each a 44 px target (the glyph a 24 px mark);
+   the script fades them in and takes them away on the last screen */
+.gl .links { display: flex; align-items: flex-start; margin: -10px -10px 0 0; }
+.gl .etsy, .gl .ig { color: inherit; pointer-events: auto; opacity: 0; visibility: hidden; }
+.gl .etsy { display: flex; align-items: center; height: 44px; padding: 0 10px; letter-spacing: .06em; text-decoration: none; }
+.gl .ig { display: block; padding: 10px; line-height: 0; }
 .gl .ig svg { display: block; }
-.gl .ig:focus-visible { outline: 2px solid var(--cream); outline-offset: 0; border-radius: 12px; }
+.gl .etsy:focus-visible, .gl .ig:focus-visible { outline: 2px solid var(--cream); outline-offset: 0; border-radius: 12px; }
 .gl #opening, .gl .stage { -webkit-user-select: none; user-select: none; }
 
 /* opening: the canvas draws wordmark and slogan; DOM keeps them for readers */
