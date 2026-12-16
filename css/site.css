@@ -42,12 +42,8 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .wordmark .fw { display: block; font-size: clamp(3.4rem, 16vw, 16rem); letter-spacing: .045em; line-height: 1; }
 .wordmark b { font-weight: 300; color: #fff4d2; text-shadow: 0 0 .1em #ffe6a3, 0 0 .28em #ffc65f, 0 0 .75em rgba(255,165,55,.75); }
 #opening .slogan { margin: .9em 0 0; font-size: clamp(1.05rem, 2.7vw, 2.7rem); }
-.bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem;
+.bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; align-items: flex-end;
           padding: 0 var(--wall) calc(clamp(22px, 3.4vw, 48px) + env(safe-area-inset-bottom)); font-weight: 400; text-align: left; }
-.soon { margin: 0 0 .3em; font-size: clamp(.82rem, 1vw, 1.05rem); letter-spacing: .28em; text-transform: uppercase; white-space: nowrap;
-        opacity: calc(.5 + .4 * var(--lum)); }
-.soon .mask { overflow: visible; clip-path: inset(-1em -1em -.55em -1em); }
-.soon .rv { display: flex; align-items: center; gap: .9em; }
 .loader, .cue { display: none; }
 
 /* ---------- product (static: the photograph) ---------- */
@@ -63,16 +59,14 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .close-in { max-width: 1240px; margin: 0 auto; }
 .close-slogan { font-weight: 300; font-size: clamp(1.5rem, 7.4vw, 5.2rem); line-height: 1.08; letter-spacing: -.005em; text-wrap: balance; }
 .close-slogan span { display: block; }
-.close-row { margin-top: clamp(28px, 5svh, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem 2.6rem; }
-.close-row .soon { margin: 0; display: flex; align-items: center; gap: .9em; opacity: .9; }
-/* the page's two links, one row of two pills of equal width: Etsy filled in the lamp's cream, Instagram outlined.
-   52 px tall; the side padding narrows on small phones (both still fit at 320 px); the left side also carries the
-   tracking after the last letter so the label sits centred */
-.ctas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
-.cta { --cx: clamp(1em, 25vw - 4.8em, 1.9em);
-       display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .9em var(--cx) .9em calc(var(--cx) + .2em);
+/* the page's two links, one row of two pills: the shop filled in the lamp's cream, Instagram outlined. 52 px tall;
+   the side padding (and below 350 px the tracking) narrows so both fit on one row from 320 px; the left side also
+   carries the tracking after the last letter so the label sits centred */
+.ctas { --ls: .2em; margin-top: clamp(28px, 5svh, 56px); display: flex; gap: 12px; }
+.cta { --cx: clamp(.8em, 25vw - 5.6em, 1.9em);
+       display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .9em var(--cx) .9em calc(var(--cx) + var(--ls));
        border: 1px solid #efe6d8; border-radius: 999px; white-space: nowrap;
-       font-size: .86rem; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; line-height: 1;
+       font-size: .86rem; font-weight: 400; letter-spacing: var(--ls); text-transform: uppercase; text-decoration: none; line-height: 1;
        background: #efe6d8; color: #17120f; box-shadow: 0 0 28px rgba(255, 190, 110, .18); transition: background-color .25s, border-color .25s, box-shadow .25s; }
 .cta:hover { background: #ffdca0; border-color: #ffdca0; box-shadow: 0 0 36px rgba(255, 190, 110, .32); }
 .cta-alt { background: transparent; color: var(--cream); border-color: rgba(239, 230, 216, .55); box-shadow: none; }
@@ -107,7 +101,6 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .gl #opening { display: block; height: 100svh; min-height: 0; padding: 0; }
 .gl .wordmark, .gl #opening .slogan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .gl .rv { transform: translate3d(0, 105%, 0); will-change: transform; }
-.gl .soon .rv { transform: translate3d(0, 170%, 0); }
 .gl .loader { display: flex; position: absolute; left: var(--wall); bottom: calc(clamp(22px, 3.4vw, 48px) + env(safe-area-inset-bottom)); align-items: flex-end; gap: 1.1rem; }
 .count, .loader small { display: block; will-change: transform; }
 .count { font-weight: 300; font-size: clamp(3.2rem, 7.4vw, 7rem); line-height: .86; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -141,11 +134,10 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
                padding: 0 var(--wall) calc(clamp(26px, 4.6svh, 52px) + env(safe-area-inset-bottom)); pointer-events: none; text-align: center; }
 .gl .close-in { position: relative; width: 100%; pointer-events: auto; }
 .gl .close-slogan { font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.3rem); line-height: 1.14; letter-spacing: .005em; color: #f2ebd4; }
-.gl .close-row { margin-top: clamp(18px, 2.8svh, 30px); justify-content: center; gap: 1rem 2.2rem; }
+.gl .ctas { margin-top: clamp(18px, 2.8svh, 30px); justify-content: center; }
 @media (min-aspect-ratio: 1/1) { .gl .close-slogan span { display: inline; } }
 
 @media (max-width: 700px) {
   .brand em { display: none; }
-  .bottom { gap: 1rem; }
-  .close-row { gap: 1.2rem 2rem; }
 }
+@media (max-width: 350px) { .ctas { --ls: .1em; } }

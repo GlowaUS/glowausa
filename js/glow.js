@@ -8,7 +8,7 @@
     through  [0, A)       the camera pushes into the glowing "o"; the dark lamp waits behind its opening
     lamp     [A, B)       the studio photograph of Dalga Kat: a cool ghost in the dark; a moment after arrival
                           the lamp lights its own pixels, GLOWA comes up with the light; a slow push-in throughout
-    closing  (the end)    the last screen of the lamp scene: the caption (slogan, Coming soon, Etsy and Instagram) comes up
+    closing  (the end)    the last screen of the lamp scene: the caption (slogan, Etsy and Instagram) comes up
                           under the lit lamp, which rises just enough to stay clear of it
   New scenes: add a <section data-scene="id"> and an entry in SCENES; give it a draw hook.
   Capture mode (?capture=1): nothing runs on real time; window.__glow.render(t) draws one frame.
@@ -42,13 +42,13 @@
 
   /* ---------- opening timeline (s) ----------
      load/out: the loader counts and leaves; drop0/dropDur: the neon ring comes down on its cord (hang: it hangs);
-     nav: the header; slog: the slogan is written in neon; soon: "Coming soon" (the cue follows .9 s later);
+     nav: the header; slog: the slogan is written in neon; cue: the word Tap / Click;
      zoomDur: the slow camera settle of the whole intro; settled: the opening waits, a request starts the film */
   var TL = QUICK
-    ? { load: .35, out: .4, drop0: 0,   dropDur: 0,    nav: .6,  slog: .8,  soon: 2.6, zoomDur: 2.4 }
-    : { load: .9,  out: .9, drop0: 1.0, dropDur: 1.35, nav: 2.4, slog: 2.7, soon: 4.6, zoomDur: 5.2 };
+    ? { load: .35, out: .4, drop0: 0,   dropDur: 0,    nav: .6,  slog: .8,  cue: 2.6, zoomDur: 2.4 }
+    : { load: .9,  out: .9, drop0: 1.0, dropDur: 1.35, nav: 2.4, slog: 2.7, cue: 4.6, zoomDur: 5.2 };
   TL.hang = TL.drop0 + TL.dropDur;
-  TL.settled = TL.soon + 1.3;
+  TL.settled = TL.cue + .4;
 
   /* ---------- scene-1/2 design constants ---------- */
   var TH = {
@@ -258,7 +258,7 @@
   var gwEl = document.getElementById('gw'), gwLet = gwEl ? Array.prototype.slice.call(gwEl.querySelectorAll('span')) : [];
   var gwBase = gwEl ? gwEl.querySelector('.gb') : null;
   var copyEl = document.querySelector('.stage .copy');
-  var soonEl = document.querySelector('#opening .soon'), lastSoon = -1, lastCopy = -1;
+  var lastCopy = -1;
   var closeEl = document.getElementById('closing'), topEl = document.querySelector('.top');
   var closeIn = closeEl ? closeEl.querySelector('.close-in') : null;
   /* the top-bar links (Etsy, the Instagram glyph) take their addresses from the closing buttons */
@@ -573,10 +573,10 @@
   var cueEl = document.getElementById('cue'), lastCue = -1;
   var sw = document.getElementById('switch');
   var rv = [];
-  function add(sel, start, stagger, dur, dist) {
-    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el, i) { rv.push({ el: el, t0: start + i*stagger, dur: dur, dist: dist || 105, done: false }); });
+  function add(sel, start, stagger, dur) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el, i) { rv.push({ el: el, t0: start + i*stagger, dur: dur, done: false }); });
   }
-  add('.top .rv', TL.nav, .07, 1.2); add('#opening .soon .rv', TL.soon, 0, 1.3, 170);
+  add('.top .rv', TL.nav, .07, 1.2);
   var assets = false, lastCount = -1, lastLum = -1, loaderGone = false;
   function uiOpening(t, light) {
     if (!loaderGone && loaderEl) {
@@ -590,7 +590,7 @@
     for (var i = 0; i < rv.length; i++) {
       var r = rv[i]; if (r.done) continue;
       var e = expoOut(clamp((t - r.t0)/r.dur));
-      r.el.style.transform = 'translate3d(0,' + ((1 - e)*r.dist).toFixed(2) + '%,0)';
+      r.el.style.transform = 'translate3d(0,' + ((1 - e)*105).toFixed(2) + '%,0)';
       if (e >= 1) r.done = true;
     }
   }
@@ -666,7 +666,7 @@
     uiOpening(tl, light);
     /* the cue (Tap / Click) breathes while the opening waits and leaves with the tap */
     if (cueEl) {
-      var cueT = tl - (TL.soon + .9);
+      var cueT = tl - TL.cue;
       var co = expoOut(clamp(cueT/1.4))*(.66 + .34*Math.cos(Math.max(0, cueT - 1.4)*2.4))*(film.want ? 1 - smooth((tl - film.wantTl)/.35) : 1);
       co = Math.round(co*50)/50;
       if (co !== lastCue) { lastCue = co; cueEl.style.opacity = co; }
@@ -678,8 +678,6 @@
     var uE = t - lamp2.tEv, lit = inRoom ? (lamp2.on ? smooth(uE/.3) : 1 - smooth((uE - .4)/.35)) : 0;
     setVar('--hb', 1 - Math.max(lit, gw), 2);
     trackLetters(lamp2.on && inRoom ? 1 - gw : 0);
-    var so = Math.round((1 - smooth(y/(vhPx*.16)))*50)/50;
-    if (soonEl && so !== lastSoon) { lastSoon = so; soonEl.style.opacity = so; }
     /* the top-bar links come in with the header and leave on the last screen (its buttons take over) */
     var ig = Math.round(expoOut(clamp((tl - TL.nav)/1.2))*(1 - smooth(s3/.5))*50)/50;
     if (ig !== lastIg) {
