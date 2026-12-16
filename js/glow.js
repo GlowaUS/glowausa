@@ -261,11 +261,12 @@
   var lastCopy = -1;
   var closeEl = document.getElementById('closing'), topEl = document.querySelector('.top');
   var closeIn = closeEl ? closeEl.querySelector('.close-in') : null;
-  /* the top-bar links (Etsy, the Instagram glyph) take their addresses from the closing buttons */
+  /* the top-bar links (the shop, the Instagram glyph) take their addresses from the closing buttons, the shop its label too */
   var igEl = document.getElementById('ig'), etsyEl = document.getElementById('etsy'), lastIg = -1;
   var topLinks = [[etsyEl, 'cta-etsy'], [igEl, 'cta-ig']].filter(function (p) {
     var src = document.getElementById(p[1]);
     if (p[0] && src) p[0].setAttribute('href', src.getAttribute('href'));
+    if (p[0] && src && p[0] === etsyEl) p[0].textContent = src.textContent;
     return !!p[0];
   }).map(function (p) { return p[0]; });
   var fontsReady = false;

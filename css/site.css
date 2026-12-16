@@ -85,15 +85,17 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .gl body { -webkit-tap-highlight-color: transparent; touch-action: pinch-zoom; }
 .gl #gl { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; cursor: pointer; }
 .gl main { position: relative; z-index: 1; }
-.gl .top { position: fixed; opacity: calc(.45 + .55 * var(--lum)); }
-.gl .top .mask { opacity: var(--hb); }
-/* top right: Etsy (the brand's small type) and the Instagram glyph, each a 44 px target (the glyph a 24 px mark);
+/* the brand and the Instagram glyph wait half dark and light up with the room; the shop link is at full strength from the start */
+.gl { --dim: calc(.45 + .55 * var(--lum)); }
+.gl .top { position: fixed; opacity: 1; }
+.gl .top .mask { opacity: calc(var(--hb) * var(--dim)); }
+/* top right: the shop (the brand's small type) and the Instagram glyph, each a 44 px target (the glyph a 24 px mark);
    the script fades them in and takes them away on the last screen */
 .gl .links { display: flex; align-items: flex-start; margin: -10px -10px 0 0; }
 .gl .etsy, .gl .ig { color: inherit; pointer-events: auto; opacity: 0; visibility: hidden; }
-.gl .etsy { display: flex; align-items: center; height: 44px; padding: 0 10px; letter-spacing: .06em; text-decoration: none; }
+.gl .etsy { display: flex; align-items: center; height: 44px; padding: 0 10px; letter-spacing: .06em; text-decoration: none; white-space: nowrap; }
 .gl .ig { display: block; padding: 10px; line-height: 0; }
-.gl .ig svg { display: block; }
+.gl .ig svg { display: block; opacity: var(--dim); }
 .gl .etsy:focus-visible, .gl .ig:focus-visible { outline: 2px solid var(--cream); outline-offset: 0; border-radius: 12px; }
 .gl #opening, .gl .stage { -webkit-user-select: none; user-select: none; }
 
