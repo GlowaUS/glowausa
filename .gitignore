@@ -1,1 +1,5 @@
 *.mp4
+!site/*.mp4
+_onizleme/
+shots/
+node_modules/
