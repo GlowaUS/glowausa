@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Glowa reel site</title>
-<meta name="claude:search" content="A music-driven, full-screen product film website, cut to the beat of an upbeat girl-group dance-pop track, for a 3D-printed, color-changing table lamp. The landing screen plays a real video of the lamp changing color in a room next to a serif headline and a Watch the film button. The film opens on real photos of the lamp, close-ups of its knit texture and wave edge, the lamp switching on in a dark room and quick cuts on the beat, then changes color from a phone app next to real footage, goes dark at night, cuts to real photos of the lamp in different colors, lights a grid of lamps outward from the middle and ends on a shop screen with a price and color picker. Also called a brand reel, story site or product launch film page.">
+<title>glowa</title>
+<meta name="description" content="A 3D printed table lamp with three soft waves and a smart color bulb. Plug it in, then pick its color from your phone. Made in small batches in Massachusetts.">
+<link rel="canonical" href="https://glowausa.com/">
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="glowa">
+<meta property="og:description" content="A 3D printed table lamp with three soft waves and a smart color bulb. Plug it in, then pick its color from your phone. Made in small batches in Massachusetts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://glowausa.com/">
+<meta property="og:image" content="https://glowausa.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Cozy Wave Lamp glowing warm amber on a dark table.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- product facts for search engines; keep the price the same as on the page (.price and #toShop) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Cozy Wave Lamp","description":"A 3D printed table lamp with three soft waves and a smart color bulb. Plug it in, then pick its color from your phone. Made in small batches in Massachusetts.","image":["https://glowausa.com/lamp.jpg","https://glowausa.com/room.jpg"],"brand":{"@type":"Brand","name":"glowa"},"height":{"@type":"QuantitativeValue","value":11.8,"unitCode":"INH"},"width":{"@type":"QuantitativeValue","value":8.6,"unitCode":"INH"},"offers":{"@type":"Offer","price":"49.69","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://glowausa.com/"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -183,8 +201,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .det div{border-top:1px solid rgba(244,238,227,.18);padding-top:18px}
 .det h2{margin:0 0 8px;font:400 26px/1.1 var(--serif)}
 .det p{margin:0;color:#d4c7b8}
+.ft a{display:inline-block;padding:12px 4px;color:#d4c7b8;text-underline-offset:3px}
 .ft{max-width:1400px;margin:0 auto;padding:24px 6vw 40px;color:#a89a8b;font-size:14px;border-top:1px solid rgba(244,238,227,.1)}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:#f4eee3;color:#1a120c;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40}
 
 /* film look */
 #leak{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(30% 60% at var(--lx,30%) 35%,rgba(255,150,50,.6),rgba(255,70,40,.18) 45%,transparent 75%)}
@@ -256,6 +274,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #gate.vb .gs{font:400 16px/1.42 var(--tk);letter-spacing:-.005em;color:#dccdbb}
 #gate.vb #go,#gate.vb .gshop,#gate.vb .ghint,#gate.vb .glive{font-family:var(--tk)}
 #gate.vb #go{font-weight:600;letter-spacing:-.005em}
+a.gshop{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none}
 @media (min-aspect-ratio:21/20){#gate.vb .gt{font-size:clamp(58px,5.8vw,100px)}#gate.vb .gk{font-size:18px}}
 #buf{position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:spin .9s linear infinite;visibility:hidden;z-index:22;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -282,8 +301,38 @@ button,.buy{cursor:pointer}
   .shot{max-height:none;width:min(88vw,52vh)}
   .det{grid-template-columns:minmax(0,1fr)}
 }
+/* short phone screens (Instagram's browser, small phones): the shop card tightens so "Get yours" is on the first screen */
+@media (max-aspect-ratio:21/20) and (max-height:830px){
+  .hero{padding:64px 6vw 5vh;gap:4px;align-content:start}
+  .shot{width:min(88vw,max(150px,100vh - 428px));width:min(88vw,max(150px,100svh - 428px))}
+  .kick{margin-bottom:10px}
+  .info h1{font-size:clamp(29px,9.2vw,36px);margin-bottom:16px}
+  .price{margin-bottom:16px}
+  .swl{margin-bottom:8px}.sws{margin-bottom:18px}
+  .ctas{margin-bottom:12px}
+}
+@media (max-aspect-ratio:21/20) and (max-height:600px){.swl{display:none}}
+@media (max-width:345px){#gate.vb #go{padding:0 8px;font-size:16px;gap:6px}#gate.vb .gshop{padding:0 8px;font-size:15px}.price{gap:9px}.price span{font-size:13px;padding:3px 8px}.buy{padding:0 24px}.rep{padding:0 16px}}
+/* a phone on its side */
+@media (min-aspect-ratio:21/20) and (max-height:520px){
+  .gtop{padding:14px 5vw}.gloc{display:none}
+  .gcopy{padding-top:34px}
+  .gcard{height:86vh}.gvw{border-radius:18px}
+  #gate.vb .gk{font-size:14px;margin-bottom:6px}
+  #gate.vb .gt{font-size:clamp(28px,10vh,46px);margin-bottom:8px}
+  #gate.vb .gs{font-size:14px;margin-bottom:14px}
+  #gate.vb #go,#gate.vb .gshop{min-height:46px;padding:0 20px;font-size:15px}
+  .ghint{margin-top:8px;font-size:12px}
+  .hero{min-height:100vh;padding:54px 6vw 14px}
+  .shot{max-height:74vh}
+  .kick{margin-bottom:6px}.info h1{font-size:clamp(24px,8.4vh,36px);margin-bottom:10px}
+  .price{margin-bottom:10px}.price b{font-size:30px}
+  .swl{display:none}.sws{margin-bottom:14px}
+  .buy,.rep{min-height:48px}.ctas{margin-bottom:8px}.fine{font-size:13px}
+}
+@media (min-aspect-ratio:21/20) and (max-height:520px) and (max-width:720px){.hero{padding-top:44px}.info h1{font-size:24px;margin-bottom:8px}.price{margin-bottom:8px}.sws{margin-bottom:10px}}
 html.capmode #gate,html.capmode #ui{transition:none}
-@media (prefers-reduced-motion:reduce){#gate,#ui,.toast{transition:none}#buf{animation-duration:2.4s}}
+@media (prefers-reduced-motion:reduce){#gate,#ui{transition:none}#buf{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -306,7 +355,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
     <section id="sc-app" class="sc" aria-hidden="true">
       <div class="rbg2"></div>
       <div class="room">
-        <img src="real-amber.jpg" alt=""><img src="real-red.jpg" alt=""><img src="real-orange.jpg" alt=""><img src="real-white.jpg" alt=""><img src="real-crimson.jpg" alt="">
+        <img data-src="real-amber.jpg" alt=""><img data-src="real-red.jpg" alt=""><img data-src="real-orange.jpg" alt=""><img data-src="real-white.jpg" alt=""><img data-src="real-crimson.jpg" alt="">
         <div class="rlab"><i></i><span>Real lamp · live</span></div>
       </div>
       <svg class="beam"><path d=""/><circle r="5"/></svg>
@@ -358,8 +407,8 @@ html.capmode #gate,html.capmode #ui{transition:none}
     <section id="sc-real" class="sc" aria-hidden="true">
       <div class="rbg"></div>
       <div class="rf">
-        <img src="real-red.jpg" alt=""><img src="real-orange.jpg" alt=""><img src="real-amber.jpg" alt=""><img src="real-white.jpg" alt="">
-        <video src="real-flood.mp4" muted playsinline preload="auto"></video>
+        <img data-src="real-red.jpg" alt=""><img data-src="real-orange.jpg" alt=""><img data-src="real-amber.jpg" alt=""><img data-src="real-white.jpg" alt="">
+        <video data-src="real-flood.mp4" muted playsinline preload="auto"></video>
       </div>
       <p class="cap">The real lamp. No filter.</p>
     </section>
@@ -397,8 +446,10 @@ html.capmode #gate,html.capmode #ui{transition:none}
           <p class="price"><b>$49.69</b><s>$69.99</s><span>Launch price</span></p>
           <p class="swl">Try a color</p>
           <div class="sws" role="radiogroup" aria-label="Try a color"></div>
-          <div class="ctas"><a class="buy" href="#buy">Get yours</a><button class="rep" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Watch again</button></div>
-          <p class="fine">Smart color bulb included · Plug-in · 14-day returns</p>
+          <!-- shop address: here and in the <noscript> link on the landing. Keep the glowaus.etsy.com form:
+               Etsy refunds part of its fee only for links in that form (Share & Save). -->
+          <div class="ctas"><a class="buy" href="https://glowaus.etsy.com">Get yours</a><button class="rep" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Watch again</button></div>
+          <p class="fine">Smart color bulb included · Plug-in · 14-day returns<br>Ships from Massachusetts, US only · Checkout on Etsy</p>
         </div>
       </div>
       <div class="det">
@@ -406,7 +457,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
         <div><h2>Light</h2><p>Plug it in and set the color from your phone: warm amber, red, pink, yellow and more.</p></div>
         <div><h2>Made</h2><p>3D printed in small batches in Massachusetts. Each lamp is checked and packed by hand.</p></div>
       </div>
-      <p class="ft">GlowaUS · Massachusetts, USA</p>
+      <p class="ft">GlowaUS · Massachusetts, USA · <a href="https://www.instagram.com/glowa.us/">Instagram</a></p>
     </div>
   </section>
 
@@ -426,7 +477,6 @@ html.capmode #gate,html.capmode #ui{transition:none}
   </div>
 </div>
 <div id="pz">Paused</div>
-<div class="toast" role="status"></div>
 
 <div id="gate" class="vb">
   <div class="gcard" aria-hidden="true"><div class="gglow"></div><div class="gvw"><video id="gv" src="gate.mp4" poster="gate.jpg" muted playsinline autoplay loop preload="auto"></video><span class="glive"><i></i>Real lamp, no filter</span></div></div>
@@ -438,6 +488,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
     <div class="gcta">
       <button id="go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2v13.6L19 12z"/></svg><span class="glab">Watch it glow</span></button>
       <button id="toShop" class="gshop" type="button">Shop · <b>$49.69</b></button>
+      <noscript><style>#go,#toShop,.ghint{display:none!important}</style><a class="gshop" href="https://glowaus.etsy.com">Shop on Etsy · $49.69</a></noscript>
     </div>
     <p class="ghint">Sound on, 46 seconds. <span class="t-touch">Tap the sides to skip.</span><span class="t-desk">Use ← → to skip, space to pause.</span></p>
   </div>
@@ -1001,21 +1052,24 @@ function rUI(b){
 function render(b,t){const v=VB(b);rBg(v);rOpen(v);rGL(v);rReal0(v);rWord(v);rApp(v);rText(v);rNight(v);rReal(v);rSpecs(v);rGrid(v);rShop(v);rFlash(v);rLeak(v);rFX(v,t);rUI(b)}
 
 /* ---------- clock: the music is the master ---------- */
-const audio=$('#music');let useAudio=true,playing=false,started=false,held=0,t0=0;
+const audio=$('#music');let useAudio=true,playing=false,started=false,held=0,t0=0,away=false;
+/* the visitor left (other app, other tab, a phone call): stop, say so, and let the next tap go on from the same frame */
+function leave(){pause();away=true;const z=$('#pz');z.textContent='Paused. Tap to play';z.style.display='block'}
 const now=()=>useAudio?audio.currentTime:playing?(performance.now()-t0)/1000:held;
-function play(){playing=true;$('#pz').style.display='none';if(useAudio){audio.play().catch(()=>{held=audio.currentTime||0;useAudio=false;t0=performance.now()-held*1000})}else t0=performance.now()-held*1000}
+function play(){playing=true;away=false;$('#pz').style.display='none';if(useAudio){audio.play().catch(()=>{held=audio.currentTime||0;useAudio=false;t0=performance.now()-held*1000})}else t0=performance.now()-held*1000}
 function pause(){if(useAudio)audio.pause();else held=now();playing=false}
 function seek(t){if(useAudio){try{audio.currentTime=t}catch(e){}}held=t;t0=performance.now()-t*1000;render((t-OFF)/T,t)}
 audio.addEventListener('error',()=>{if(useAudio){held=audio.currentTime||0;useAudio=false;t0=performance.now()-held*1000}});
 audio.addEventListener('ended',()=>{playing=false});
+audio.addEventListener('pause',()=>{if(playing&&useAudio&&!audio.ended&&curB()<88)leave()});
 function loop(){if(started&&!CAP){const t=now();render((t-OFF)/T,t)}else if(!started&&!CAP)gateGlow();bufCheck();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 const raf=()=>new Promise(r=>requestAnimationFrame(()=>r()));
 window.reel={
-  seek:b=>{started=true;gate.classList.add('off');gv.pause();ui.style.opacity=1;if(useAudio)audio.pause();useAudio=false;playing=false;held=B(b);render(b,B(b))},
+  seek:b=>{started=true;gate.classList.add('off');gate.inert=true;gv.pause();ui.style.opacity=1;if(useAudio)audio.pause();useAudio=false;playing=false;held=B(b);render(b,B(b))},
   seekAsync:async b=>{window.reel.seek(b);const v=VB(b);if(v>=76&&v<80.02&&rvid.readyState>0&&rvid.seeking)await new Promise(r=>rvid.addEventListener('seeked',r,{once:true}));await raf();render(b,B(b));await raf()},
   state:()=>({gl:!!GL,glState,ready}),
-  gate:()=>{gate.classList.remove('off');ui.style.opacity=0;started=false;if(!RM)gv.play().catch(()=>{})}
+  gate:()=>{gate.classList.remove('off');gate.inert=false;ui.style.opacity=0;started=false;if(!RM)gv.play().catch(()=>{})}
 };
 
 /* resize */
@@ -1026,8 +1080,17 @@ buildGrid();
 /* gate: the film can start right away; the music buffers while the first beats are dark */
 const gate=$('#gate'),gv=$('#gv'),ready=true;
 if(RM){gv.removeAttribute('autoplay');gv.pause()}
-const T3=['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','./three.module.min.js'];if(CAP)T3.reverse();import(T3[0]).catch(()=>import(T3[1])).then(THREE=>{GL=initGL(THREE);glState=GL?'ok':'fail'}).catch(()=>{glState='fail'});
-['studio.jpg','room.jpg','lamp.jpg'].concat(RIMG).forEach(s=>{const i=new Image();i.src=s});
+/* loading order: the landing, the opening photos and the music first. Everything the film needs later (three.js for the
+   night scene at 27 s, the colour photos at 18 s, the flood clip at 33 s) waits until the music can play through,
+   or the film has started, or 6 s have passed. So an early tap on a slow phone line is not left in silence. */
+const T3=['./three.module.min.js','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'];
+let restOn=false;
+function loadRest(){
+  if(restOn)return;restOn=true;
+  $$('[data-src]').forEach(el=>{el.src=el.dataset.src});
+  import(T3[0]).catch(()=>import(T3[1])).then(THREE=>{GL=initGL(THREE);glState=GL?'ok':'fail'}).catch(()=>{glState='fail'});
+}
+if(CAP||audio.readyState>3)loadRest();else{audio.addEventListener('canplaythrough',loadRest,{once:true});setTimeout(loadRest,6000)}
 /* the glow behind the video follows the lamp's color in the loop (measured from the clip) */
 const GK=[[0,'ff9a1e'],[1.9,'ffa522'],[2.08,'ff6a12'],[2.2,'ff1a0e'],[3.2,'ff1a0e'],[3.5,'ff2c16'],[4.4,'ff3a14'],[4.8,'ff5a12'],[5.4,'ff7414'],[6.2,'ff8a18'],[6.6,'ff9a1e'],[7.3,'ff9a1e']].map(([t,h])=>[t,[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))]);
 function gateGlow(){
@@ -1042,25 +1105,24 @@ function bufCheck(){
   if(!w){bufT=0;vis(buf,false);return}
   if(!bufT)bufT=performance.now();vis(buf,performance.now()-bufT>350);
 }
-function start(){gate.classList.add('off');ui.style.opacity=1;started=true;useAudio=true;seek(0);play();setTimeout(()=>{if(started)gv.pause()},900)}
+function start(){gate.classList.add('off');gate.inert=true;ui.style.opacity=1;started=true;useAudio=true;seek(0);play();setTimeout(loadRest,1500);setTimeout(()=>{if(started)gv.pause()},900)}
 gate.addEventListener('click',e=>{if(e.target.closest('#toShop')||started)return;start()});
-$('#toShop').onclick=e=>{e.stopPropagation();gate.classList.add('off');ui.style.opacity=1;started=true;useAudio=false;playing=false;held=B(ENDB);render(ENDB,B(ENDB));setTimeout(()=>gv.pause(),900)};
+$('#toShop').onclick=e=>{e.stopPropagation();gate.classList.add('off');gate.inert=true;ui.style.opacity=1;started=true;useAudio=false;playing=false;held=B(ENDB);render(ENDB,B(ENDB));setTimeout(()=>gv.pause(),900)};
 $('.rep').onclick=e=>{e.stopPropagation();useAudio=true;seek(0);play()};
 $('#skip').onclick=e=>{e.stopPropagation();seek(B(88)-.05);if(!playing)play()};
 const snd=$('#snd');snd.onclick=e=>{e.stopPropagation();audio.muted=!audio.muted;snd.setAttribute('aria-label',audio.muted?'Turn sound on':'Mute sound');snd.querySelector('.w1').style.display=audio.muted?'none':'';snd.querySelector('.mx').style.display=audio.muted?'':'none'};
-$('.buy').onclick=e=>{e.preventDefault();e.stopPropagation();const t=$('.toast');t.textContent='Checkout opens here (Stripe) on the live site.';t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2400)};
 
 /* stories-style controls: tap sides to jump, hold to pause */
 const curB=()=>(now()-OFF)/T;
 function jump(d){const b=curB();let i=CH.length-1;while(i>0&&b<CH[i].a)i--;
   if(d>0)i=Math.min(CH.length-1,i+1);else i=b-CH[i].a>1.2?i:Math.max(0,i-1);seek(B(CH[i].a)+.001);if(!playing)play()}
 const stage=$('#stage');let hold=null,heldPause=false;
-stage.addEventListener('pointerdown',e=>{if(!started||curB()>=87.9)return;heldPause=false;hold=setTimeout(()=>{if(playing){pause();heldPause=true;$('#pz').style.display='block'}},260)});
-stage.addEventListener('pointerup',e=>{if(!started||curB()>=87.9)return;clearTimeout(hold);if(heldPause){play();return}
+stage.addEventListener('pointerdown',e=>{if(!started||curB()>=87.9)return;heldPause=false;hold=setTimeout(()=>{if(playing){pause();heldPause=true;$('#pz').textContent='Paused';$('#pz').style.display='block'}},260)});
+stage.addEventListener('pointerup',e=>{if(!started||curB()>=87.9)return;clearTimeout(hold);if(heldPause||away){play();return}
   jump(e.clientX>W*.4?1:-1)});
 stage.addEventListener('pointercancel',()=>{clearTimeout(hold);if(heldPause)play()});
-addEventListener('keydown',e=>{if(!started||e.target.closest('button,a'))return;if(e.key===' '){e.preventDefault();playing?pause():play();$('#pz').style.display=playing?'none':'block'}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&curB()<88)pause()});
+addEventListener('keydown',e=>{if(!started||e.target.closest('button,a'))return;if(e.key===' '){e.preventDefault();playing?pause():play();$('#pz').textContent='Paused';$('#pz').style.display=playing?'none':'block'}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&curB()<88)leave()});
 }
 </script>
 </body>
