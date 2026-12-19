@@ -503,7 +503,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
       <div class="m-facts">
         <h2>Before you order</h2>
         <dl>
-          <div><dt>Light</dt><dd>A smart color bulb comes with it. You set the color from your phone, and it changes the wall too: in blue light the shade glows pink.</dd></div>
+          <div><dt>Light</dt><dd>A smart color bulb comes with it. You set the color from your phone. The wall changes with it: when the shade glows pink, the wall turns blue.</dd></div>
           <div><dt>Power</dt><dd>It plugs in. No wiring needed.</dd></div>
           <div><dt>Made</dt><dd>3D printed in small batches in Massachusetts. Every lamp is checked before it ships.</dd></div>
           <div><dt>Shipping</dt><dd>From Massachusetts, US only for now. Etsy shows the shipping cost and delivery date before you pay.</dd></div>
@@ -762,6 +762,8 @@ function initGL(THREE){
   }
   const proj=(x,y,z)=>{v3.set(x,y,z).project(cam);return [(v3.x+1)/2*W,(1-v3.y)/2*H]};
   const out={rect:null};
+  /* get the night scene ready long before it plays: shaders compile in the background, then three hidden frames fill the caches */
+  out.warm=()=>R.compileAsync(scene,cam).catch(()=>{}).then(()=>{[56.2,60,63.5].forEach((b,i)=>setTimeout(()=>{if(!glOn)out.render(b)},i*120))});
   out.resize=()=>{R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
   out.render=b=>{
     const act1=b<34.4,night=b>=55.9&&b<64,cards=b>=63.9;
@@ -1082,7 +1084,7 @@ function rGrid(b){
 /* product section: its photos load just before the shop card; the top bar leaves while reading; phones get a small buy bar */
 const shs=$('.shs'),mbar=$('.mbar');let shopLoaded=false,shopSeen=false;
 function loadShop(){if(shopLoaded)return;shopLoaded=true;$$('[data-shop]').forEach(el=>{el.src=el.dataset.shop})}
-function shopTurn(on){shopSeen=on;if(on){if(document.activeElement===document.body)shs.focus({preventScroll:true})}else{shs.scrollTop=0;$('#ui').classList.remove('away')}}
+function shopTurn(on){shopSeen=on;if(on){const a=document.activeElement;if(!a||a===document.body||gate.contains(a))shs.focus({preventScroll:true})}else{shs.scrollTop=0;$('#ui').classList.remove('away')}}
 $$('[data-price]').forEach(el=>{el.textContent=$('.price b').textContent});
 shs.addEventListener('scroll',()=>$('#ui').classList.toggle('away',shs.scrollTop>24),{passive:true});
 const ROOMP=$('.m-room p').textContent;
@@ -1156,7 +1158,7 @@ let restOn=false;
 function loadRest(){
   if(restOn)return;restOn=true;
   $$('[data-src]').forEach(el=>{el.src=el.dataset.src});
-  import(T3[0]).catch(()=>import(T3[1])).then(THREE=>{GL=initGL(THREE);glState=GL?'ok':'fail'}).catch(()=>{glState='fail'});
+  import(T3[0]).catch(()=>import(T3[1])).then(THREE=>{GL=initGL(THREE);glState=GL?'ok':'fail';if(GL&&!CAP)GL.warm()}).catch(()=>{glState='fail'});
 }
 if(CAP||audio.readyState>3)loadRest();else{audio.addEventListener('canplaythrough',loadRest,{once:true});setTimeout(loadRest,6000)}
 /* the glow behind the video follows the lamp's color in the loop (measured from the clip) */
@@ -1189,7 +1191,10 @@ stage.addEventListener('pointerdown',e=>{if(!started||curB()>=87.9)return;heldPa
 stage.addEventListener('pointerup',e=>{if(!started||curB()>=87.9)return;clearTimeout(hold);if(heldPause||away){play();return}
   jump(e.clientX>W*.4?1:-1)});
 stage.addEventListener('pointercancel',()=>{clearTimeout(hold);if(heldPause)play()});
-addEventListener('keydown',e=>{if(!started||e.target.closest('button,a'))return;if(e.key===' '&&curB()<87.9){e.preventDefault();playing?pause():play();$('#pz').textContent='Paused';$('#pz').style.display=playing?'none':'block'}if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
+addEventListener('keydown',e=>{if(!started||e.target.closest('button,a'))return;if(e.key===' '&&curB()<87.9){e.preventDefault();playing?pause():play();$('#pz').textContent='Paused';$('#pz').style.display=playing?'none':'block'}
+  /* at the shop: left goes back into the film (only from the top of the page), right has nowhere to go */
+  if(curB()>=87.9){if(e.key==='ArrowLeft'&&shs.scrollTop<=24){useAudio=true;seek(B(CH[CH.length-2].a)+.001);play()}return}
+  if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&curB()<88)leave()});
 }
 </script>
