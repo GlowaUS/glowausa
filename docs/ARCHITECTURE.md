@@ -1,0 +1,86 @@
+# glowa site: how it is put together
+
+One hand-made page today, built to grow into a small shop: more products, and later our own checkout with Stripe.
+This file is the contract between the parts. Change it first when a part's job changes.
+
+## Folders
+
+| Folder | What it is | Who writes it |
+|---|---|---|
+| `site/` | The hand-made home page: landing, film, shop for the first product. Published as is. | By hand, with care (see `GLOWA_SITE_HANDOFF.md`) |
+| `catalog/products.json` | Every product and every shop fact. The one place a price, a link or a size is written. | By hand |
+| `src/` | Styles and scripts for the generated pages (`shop.css`, `shop.js`, `checkout.js`). | By hand |
+| `tools/` | The build: checks, page generator, security headers. Node 24, no packages. | By hand |
+| `server/` | The only code that runs on a server: checkout, the Stripe webhook, and byte ranges for music and video. | By hand, reviewed for security |
+| `wrangler.jsonc` | Cloudflare settings. No secrets in it, ever. | By hand |
+| `tests/` | `node --test`. No browser, no network. | By hand |
+| `dist/` | What gets published: `site/` + generated pages + `_headers`. Never edited, never committed. | `node tools/build.mjs` |
+
+## The catalogue (`catalog/products.json`)
+
+- `site`: shop-wide facts (origin, names, links, checkout rules).
+- `products[]`, each with:
+  - `id`: lowercase letters, digits, dashes. Also the page address: `/shop/<id>/` (not `/lamps/`: a later product may not be a lamp, and an address is hard to change once people have linked to it).
+  - `status`: `live` (published) or `draft` (ignored by the build).
+  - `home`: `true` for the one product whose page is the hand-made home page `/`. It gets no generated page.
+  - `price`, `compareAt`: US cents, whole numbers. `compareAt` may be `null`. It is shown struck through, so it must be a price the product really sold at.
+  - `buy.channel`: `etsy` (button goes to `buy.etsy`) or `stripe` (button starts our checkout; `buy.etsy`, if present, is the fallback).
+  - `buy.etsy`: always in the `https://glowaus.etsy.com...` form. Etsy refunds part of its fee only for links in that form.
+  - `images.*.src`: file names inside `site/` (shared by every page). `images.hero` and every `images.colors[].src` are square photos taken from the same spot, so they lie exactly on top of each other and nothing is cut off in the round frame.
+  - Everything a customer reads (`headline`, `description`, `size.text`, `facts`, `fine`, `roomText`) is written here, in plain English. The generator adds no claims of its own.
+- A section of a product page appears only when its data is there: no `images.colors` means no color buttons, no `roomDark` means no light switch, and so on.
+
+## The build (`node tools/build.mjs`)
+
+1. Check: the catalogue is well formed, and the hand-made home page says the same as the catalogue (price, struck price, Etsy links, product name, search data, title). Any difference stops the build.
+2. Check: no secret keys anywhere in the files that would be committed or published. Every file is read as raw bytes, whatever its name, size or folder.
+3. Copy `site/` to `dist/` (without `CNAME` and `.nojekyll`, which only GitHub Pages reads). Only known kinds of files are published; anything else in `site/` stops the build.
+4. `generatePages({ catalog, rootDir, distDir })` from `tools/pages.mjs`: one page per live product that is not `home`, at `dist/shop/<id>/index.html`; the thank-you page `dist/thanks/index.html` only if some live product sells through Stripe; `src/*` copied to `dist/assets/` only if a page needs it. Returns the list of files it wrote (paths relative to `dist/`).
+5. `sitemap.xml` and `robots.txt`.
+6. `writeHeaders({ distDir, catalog })` from `tools/headers.mjs`: writes `dist/_headers` with the security headers. The content security policy lists the hash of every inline script found in `dist/**/*.html`, so it is always computed from the files that will be served.
+
+`node tools/build.mjs --check` runs steps 1 and 2 only and writes nothing.
+With one product, the build output is the home page plus `sitemap.xml`, `robots.txt` and `_headers`. Nothing else appears until a second product is added.
+
+## Generated pages
+
+- No inline scripts and no inline event handlers. Scripts and styles are files under `/assets/`.
+- A buy button for a Stripe product is `<a class="buy" href="<fallback>" data-product="<id>">`. `assets/checkout.js` takes over the click. Without JavaScript, or if checkout fails, the link leads to `buy.etsy` when the product has one. A Stripe-only product has no fallback: its link is `#` and a failed checkout shows a short note next to the button.
+- The browser title is `site.title` on every page unless the owner decides otherwise (his rule: the site title is only "glowa").
+
+## Checkout (dormant until the owner opens Stripe and turns it on)
+
+Card data never touches this site. The buyer pays on Stripe's own page.
+
+```
+browser  --POST /api/checkout {items:[{id,qty}]}-->  server/  --Stripe API-->  Checkout Session
+browser  <--{url}--   then goes to checkout.stripe.com
+Stripe   --POST /api/stripe-webhook (signed)-->  server/
+```
+
+Rules the server code must keep:
+
+1. **Prices come from the catalogue on the server.** The browser sends product ids and quantities, nothing else is trusted.
+2. **Fails closed.** No key, wrong kind of key for the environment, or `CHECKOUT_ENABLED` not `"true"`: answer 503, do nothing.
+3. **Secrets live only in the host's encrypted settings**: `STRIPE_SECRET_KEY` (a restricted key), `STRIPE_WEBHOOK_SECRET`. Never in the repository, never in logs, never in an answer to the browser.
+4. **Test and live never mix.** `ENVIRONMENT=production` accepts only live keys; anything else accepts only test keys.
+5. **Every input is checked**: method, content type, body size, origin, shape, known product id, whole quantity within limits.
+6. **Webhook events are believed only after the signature and its timestamp are verified** on the raw body.
+7. **Errors say little.** The browser gets a short code. Details go to the log, without personal data or secrets.
+8. **Never on without a request limit.** Checkout enabled without the rate-limit binding answers 503.
+9. **One address only.** `/api/*` answers only on `SITE_ORIGIN`. Cloudflare's public per-version addresses stay switched off (`preview_urls: false`): they would keep an old version, with its old prices and the live key, reachable after a change.
+10. **Nothing is guessed from the catalogue.** Currency is `USD`, `automaticTax` is a real boolean, and shipping is stated (free shipping is amount 0) whenever a product sells through Stripe. Anything else is a build failure and a 503.
+11. **Pages and server come from the same catalogue.** Build, then deploy, always together.
+12. **A payment page lives 60 minutes.** After a price change or a stop, an already open page can still be paid for that long, not longer.
+13. **A signed Stripe message that cannot be used is refused with 400 and logged**, so Stripe retries and shows the failure. A paid order never disappears behind a 200.
+
+## Music and video need byte ranges
+
+The film seeks inside `music.mp3`, and iPhones ask for video in pieces. Cloudflare's static file serving answers such requests with the whole file, which breaks seeking. So requests for `.mp3` and `.mp4` go through `server/media.js`, which cuts out the requested bytes. A host that serves ranges by itself does not need this.
+
+## Working rules
+
+- No packages from npm. If something seems to need one, stop and say why.
+- Never write a secret, not even a test key, into a file. Tests build fake keys from parts at run time.
+- Do not open pages in a visible browser. Checks are headless.
+- Customer-facing words: English, short, concrete, no claims that are not in the catalogue.

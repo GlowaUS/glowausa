@@ -1,0 +1,66 @@
+// Cloudflare settings: the static site from dist/ plus a small Worker for /api/*, music and videos.
+// Never deployed yet. server/README.md has the order to turn things on.
+//
+// SECRETS DO NOT GO IN THIS FILE. STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are set in Cloudflare:
+// dashboard > Workers & Pages > glowa > Settings > Variables and Secrets (type: Secret), or `wrangler secret put <NAME>`.
+{
+  "name": "glowa",
+  "main": "server/worker.js",
+  // The day this was written. The flag makes fetch(..., { redirect: "error" }) work, which server/checkout.js needs.
+  // It becomes the default on 2026-12-22: when this date is moved to that day or later, delete the flag.
+  "compatibility_date": "2026-12-21",
+  "compatibility_flags": ["fetch_redirect_error"],
+
+  // Rebuilds dist/ first, so the pages and the Worker come from the same catalogue: a price on a page is the price charged.
+  // The docs say this runs with `wrangler deploy`, but not what happens when it fails, nor whether `wrangler preview` runs
+  // it. So still build by hand first, and look at the result (server/README.md).
+  "build": { "command": "node tools/build.mjs" },
+
+  "assets": {
+    "directory": "./dist",
+    // How the Worker reads the files itself (env.ASSETS), needed by server/media.js.
+    "binding": "ASSETS",
+    // Only the API, music and videos run code. Everything else is a file, served even if the Worker is broken.
+    // The docs promise "*" patterns but show none that ends in an extension, so today's three files are also named: if
+    // "/*.mp4" did not match, the film would still work. server/README.md, "Music and videos", has the check to
+    // make after the first deploy.
+    "run_worker_first": ["/api/*", "/*.mp3", "/*.mp4", "/music.mp3", "/gate.mp4", "/real-flood.mp4"],
+    // A visit to a page that does not exist gets Cloudflare's empty 404 (or dist/404.html, once there is one).
+    "not_found_handling": "404-page"
+  },
+
+  // No public *.workers.dev copy of the real shop. Attach the domain in the dashboard (Settings > Domains & Routes).
+  "workers_dev": false,
+  // Off, and it must stay off. It would give every uploaded version its own public address, running with the real keys: an
+  // old version with checkout on would go on selling at its old price. The same switch also turns off workers.dev addresses
+  // for `wrangler preview`; previews get their address from a custom domain instead (server/README.md, "Previews").
+  "preview_urls": false,
+
+  "vars": {
+    "ENVIRONMENT": "production",
+    "SITE_ORIGIN": "https://glowausa.com",
+    "CHECKOUT_ENABLED": "false"
+  },
+
+  // Our own short log lines only. Invocation logs record every request, with details of the visitor.
+  "observability": {
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+
+  // At most 10 checkout requests a minute from one visitor. Checkout stays off without this binding.
+  // period can only be 10 or 60. namespace_id: any number not used by another limiter in the account.
+  // The docs do not say whether the free plan includes it. Needs Wrangler 4.36 or later.
+  "ratelimits": [{ "name": "CHECKOUT_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+
+  // `wrangler preview` (Wrangler 4.135 or later) takes vars and ratelimits from this block, never from above. Test keys
+  // only: any ENVIRONMENT other than "production" refuses live keys. SITE_ORIGIN must be the exact address of the preview;
+  // while it is empty, /api/ answers 404 there.
+  "previews": {
+    "vars": {
+      "ENVIRONMENT": "preview",
+      "SITE_ORIGIN": "",
+      "CHECKOUT_ENABLED": "false"
+    },
+    "ratelimits": [{ "name": "CHECKOUT_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }]
+  }
+}

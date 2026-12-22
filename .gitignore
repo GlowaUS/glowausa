@@ -3,3 +3,9 @@
 _onizleme/
 shots/
 node_modules/
+dist/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+.wrangler/

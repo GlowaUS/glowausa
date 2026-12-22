@@ -1,0 +1,134 @@
+/* Product pages. Same look as the shop card on the home page (site/index.html, "shop" and "product section"):
+   when that part changes there, change it here too. */
+:root{color-scheme:dark;--ink:#F4EEE3;--bg:#0B0806;--amber:#FF9F1C;--tint:#FF9F1C;--serif:"Gloock",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+html{font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-wrap:break-word}
+/* the warm light behind the page stays still while the page scrolls, as on the home page */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 70% at 30% 45%,#2a1708,#0b0806 70%)}
+button{font:inherit;color:inherit}
+button,.buy{cursor:pointer}
+
+.bar{position:absolute;left:0;right:0;top:0;z-index:2;padding:12px 16px 0}
+.brand{display:inline-flex;align-items:center;min-height:44px;font:400 23px/1 var(--serif);letter-spacing:-.01em;color:inherit;text-decoration:none}
+
+/* first screen */
+.hero{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4vw;padding:12vh 6vw 6vh;max-width:1400px;margin:0 auto}
+.shot{position:relative;aspect-ratio:1;max-height:82vh;justify-self:center;width:100%}
+/* the home page draws this 10% larger on each side and lets it fade out at 70%; same light, but nothing sticks out of the page */
+.halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,var(--tint),transparent 84%);opacity:.35;transition:background .5s}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000 70%,transparent);mask:radial-gradient(closest-side,#000 70%,transparent)}
+.shot .cl{opacity:0;transition:opacity .5s;-webkit-mask:radial-gradient(closest-side,#000 70%,rgba(0,0,0,.72) 80%,rgba(0,0,0,.28) 91%,transparent);mask:radial-gradient(closest-side,#000 70%,rgba(0,0,0,.72) 80%,rgba(0,0,0,.28) 91%,transparent)}
+.shot .cl.on{opacity:1}
+.kick{margin:0 0 16px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#e3b27a}
+.info h1,.ty h1{margin:0 0 26px;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.2vw,64px);line-height:1.03;letter-spacing:-.015em;text-wrap:balance}
+.price{margin:0 0 26px;font-size:20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.price b{font:400 clamp(34px,3.2vw,48px)/1 var(--serif);letter-spacing:-.01em}
+.price s{color:#b3a596}
+.price span{font-size:15px;padding:4px 10px;border-radius:99px;background:rgba(255,159,28,.16);color:#ffc77a}
+.swl{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#cdb9a3}
+.sws{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.sw{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);box-shadow:inset 0 0 0 3px #0b0806}
+.sw[aria-checked=true]{border-color:#f4eee3}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.buy{display:inline-flex;align-items:center;flex:none;min-height:54px;padding:0 30px;border-radius:99px;background:var(--amber);color:#1a0e03;font-weight:600;font-size:18px;text-decoration:none;border:0}
+.hero .buy{box-shadow:0 0 10px rgba(255,159,28,.25)}
+/* every phrase after the first carries its dot in front; the strip on the left, cut away, swallows the dot of a new line */
+.fine{margin:0 0 0 -.75em;max-width:25em;clip-path:inset(0 0 0 .75em);font-size:15px;color:#c9bcae}
+.fine span{display:inline-block}.fine span:first-child{padding-left:.75em}
+.fine i{display:inline-block;width:.75em;font-style:normal;text-align:center}
+
+/* size and room */
+.mt h2,.m-facts h2,.m-more h2{margin:0 0 14px;font:400 clamp(33px,4.4vw,60px)/1.05 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.mt p{margin:0;max-width:34em;font-size:18px;line-height:1.5;color:#d9cdbf}
+.m-size img,.m-room img{display:block;width:100%;height:auto}
+.m-size,.m-room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.m-size .mt{padding:0 6vw}
+.m-size img{height:min(100vh,62vw);object-fit:cover}
+.m-size.solo{display:block;max-width:1400px;margin:0 auto}
+.m-room{background:#f0eeed;color:#1c140e;transition:background .6s,color .6s}
+.m-room .mt{order:-1;padding:0 6vw}
+.m-room .mt p{min-height:3em;color:#51463c;transition:color .6s}
+.mp{position:relative}.mp img{height:min(100vh,62vw);object-fit:cover;object-position:50% 70%}
+.mp .dk{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.mb{border:0;margin-top:26px;min-height:50px;padding:0 24px;border-radius:99px;background:#1c140e;color:#f7f1e7;font-size:17px;font-weight:600;transition:background .6s,color .6s}
+.m-room.off{background:#0d0a05;color:#f4eee3}.m-room.off .mt p{color:#d9cdbf}.m-room.off .dk{opacity:1}.m-room.off .mb{background:#f4eee3;color:#1a0e03}
+
+/* before you order, closing row, more, footer */
+.m-facts{max-width:1400px;margin:0 auto;padding:14vh 6vw 8vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:5vw}
+.m-facts dl{margin:0}
+.m-facts dl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:17px 0;border-top:1px solid rgba(244,238,227,.16)}
+.m-facts dt{font-weight:600}.m-facts dd{margin:0;color:#d4c7b8;line-height:1.5}
+.m-facts a,.ty a{color:#f4eee3;text-underline-offset:3px}
+.m-last{max-width:1400px;margin:0 auto;padding:0 6vw 12vh;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px 28px}
+.m-last p,.mbar p,.m-more p{margin:0;font-size:16px;line-height:1.25;color:#d4c7b8}
+.m-last b,.mbar b,.m-more b{display:block;font:400 30px/1.1 var(--serif);color:#f4eee3}
+.mbar{display:none}
+/* checkout.js puts this line after a buy button when checkout does not open */
+.buy-msg{flex:0 0 100%;font-size:15px;line-height:1.4;color:#f4eee3}.m-last .buy-msg{text-align:right}
+.m-more{max-width:1400px;margin:0 auto;padding:0 6vw 12vh}
+.m-more h2{margin-bottom:28px}
+.m-more ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:36px 24px}
+.m-more a{display:block;color:inherit;text-decoration:none}
+.m-more img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin-bottom:14px}
+.ft a{display:inline-block;padding:12px 4px;color:#d4c7b8;text-underline-offset:3px}
+.ft{max-width:1400px;margin:0 auto;padding:24px 6vw 40px;color:#a89a8b;font-size:14px;border-top:1px solid rgba(244,238,227,.1)}
+
+/* thank-you page */
+.ty{max-width:1400px;min-height:calc(100vh - 112px);min-height:calc(100svh - 112px);margin:0 auto;padding:96px 6vw 48px;display:flex;flex-direction:column;justify-content:center}
+.ty p{margin:0 0 14px;font-size:18px;color:#d9cdbf}
+
+.brand:focus-visible,.sw:focus-visible,.buy:focus-visible,.m-more a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.m-facts a:focus-visible,.ft a:focus-visible,.ty a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.mb:focus-visible{outline:2px solid #1c140e;outline-offset:3px}.m-room.off .mb:focus-visible{outline-color:#f4eee3}
+
+@media (hover:hover) and (pointer:fine){.buy,.sw{transition:transform .2s,filter .2s,background .2s}.buy:hover{filter:brightness(1.06);transform:translateY(-1px)}.sw:hover{transform:scale(1.1)}.m-more a:hover p{color:#f4eee3}}
+
+@media (max-aspect-ratio:21/20){
+  html{scroll-padding-bottom:90px}
+  .hero{grid-template-columns:minmax(0,1fr);padding:9vh 6vw 6vh;gap:10px}
+  .shot{max-height:none;width:min(88vw,49vh)}
+  .m-size,.m-room,.m-facts{grid-template-columns:minmax(0,1fr)}
+  .m-size img,.mp img{height:auto}
+  .m-size .mt{padding:26px 6vw 64px}
+  .m-size.solo .mt{padding-bottom:0}
+  .m-room:not(.off){background:#e7e5e3}
+  .m-room .mt{order:0;padding:26px 6vw 56px}
+  .m-facts{padding:64px 6vw 40px;gap:14px}
+  .m-facts dl div{grid-template-columns:88px minmax(0,1fr)}
+  .m-last{justify-content:space-between;padding:0 6vw 48px}
+  .m-more{padding:16px 6vw 56px}
+  .m-more h2{margin-bottom:20px}
+  .m-more ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+  .m-more li:only-child{grid-column:1/-1}
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 6vw calc(10px + env(safe-area-inset-bottom));background:#15100b;border-top:1px solid rgba(244,238,227,.14);transform:translateY(102%);visibility:hidden;transition:transform .3s,visibility .3s}
+  .m-last p,.mbar p{flex:1 1 0}
+  .m-last .buy-msg{text-align:left}
+  .mbar.on{transform:none;visibility:visible}
+  .mbar b{font-size:24px}.mbar .buy{min-height:48px;padding:0 26px;font-size:17px}
+}
+/* short phone screens: the first screen tightens so "Get yours" is on it */
+@media (max-aspect-ratio:21/20) and (max-height:830px){
+  .hero{padding:64px 6vw 5vh;gap:4px;align-content:start}
+  .shot{width:min(88vw,max(150px,100vh - 428px));width:min(88vw,max(150px,100svh - 428px))}
+  .kick{margin-bottom:10px}
+  .info h1{font-size:clamp(29px,9.2vw,36px);margin-bottom:16px}
+  .price{margin-bottom:16px}
+  .swl{margin-bottom:8px}.sws{margin-bottom:18px}
+  .ctas{margin-bottom:12px}
+}
+@media (max-aspect-ratio:21/20) and (max-height:600px){.swl{display:none}}
+@media (max-width:345px){.price{gap:9px}.price span{font-size:13px;padding:3px 8px}.buy{padding:0 24px}}
+/* a phone on its side */
+@media (min-aspect-ratio:21/20) and (max-height:520px){
+  .hero{padding:54px 6vw 14px}
+  .shot{max-height:74vh}
+  .kick{margin-bottom:6px}.info h1{font-size:clamp(24px,8.4vh,36px);margin-bottom:10px}
+  .price{margin-bottom:10px}.price b{font-size:30px}
+  .swl{display:none}.sws{margin-bottom:14px}
+  .buy{min-height:48px}.ctas{margin-bottom:8px}.fine{font-size:13px}
+}
+@media (min-aspect-ratio:21/20) and (max-height:520px) and (max-width:720px){.hero{padding-top:44px}.info h1{font-size:24px;margin-bottom:8px}.price{margin-bottom:8px}.sws{margin-bottom:10px}}
+/* without scripts these buttons would do nothing */
+@media (scripting:none){.swl,.sws,.mb{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

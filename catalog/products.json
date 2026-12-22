@@ -1,0 +1,68 @@
+{
+  "site": {
+    "origin": "https://glowausa.com",
+    "brand": "glowa",
+    "shop": "GlowaUS",
+    "title": "glowa",
+    "currency": "USD",
+    "etsyShop": "https://glowaus.etsy.com",
+    "instagram": "https://www.instagram.com/glowa.us/",
+    "footer": "GlowaUS · Massachusetts, USA",
+    "checkout": {
+      "allowedCountries": ["US"],
+      "maxQtyPerLine": 4,
+      "maxLines": 6,
+      "automaticTax": false,
+      "shipping": null
+    }
+  },
+  "products": [
+    {
+      "id": "cozy-wave-lamp",
+      "name": "Cozy Wave Lamp",
+      "status": "live",
+      "home": true,
+      "price": 4969,
+      "compareAt": 6999,
+      "priceNote": "Launch price",
+      "headline": "Some lights you don’t want to turn off.",
+      "description": "A 3D printed table lamp with three soft waves and a smart color bulb. Plug it in, then pick its color from your phone. Made in small batches in Massachusetts.",
+      "buy": {
+        "channel": "etsy",
+        "etsy": "https://glowaus.etsy.com"
+      },
+      "size": {
+        "heightIn": 11.8,
+        "widthIn": 8.6,
+        "baseIn": 4.8,
+        "text": "11.8 in tall and 8.6 in wide. The base is 4.8 in across, so it fits a nightstand. The candle next to it here is an 8 oz jar."
+      },
+      "images": {
+        "hero": { "src": "lamp.jpg", "alt": "Cozy Wave Lamp glowing on a dark table" },
+        "share": "og.jpg",
+        "search": ["lamp.jpg", "room.jpg"],
+        "colors": [
+          { "name": "Amber", "swatch": "#FF9F1C", "wall": "#FF9F1C", "src": "lamp.jpg" },
+          { "name": "Red", "swatch": "#FF2A14", "wall": "#D3130A", "src": "glow-red.webp" },
+          { "name": "Pink", "swatch": "#FF7E93", "wall": "#4A50F0", "src": "glow-pink.webp" },
+          { "name": "Yellow", "swatch": "#FFD21A", "wall": "#6FA9BC", "src": "glow-yellow.webp" }
+        ],
+        "scale": { "src": "scale.webp", "width": 1200, "height": 1500, "alt": "The lamp on a table, next to an 8 oz candle and a vase of tulips" },
+        "roomBright": { "src": "room-bright.webp", "width": 1200, "height": 1600, "alt": "The lamp in a bright white room" },
+        "roomDark": { "src": "room-dark.webp", "width": 1200, "height": 1600, "alt": "The same lamp glowing in a dark room" }
+      },
+      "roomText": {
+        "bright": "Three waves, 3D printed one thin layer at a time. The texture shows even with the room lights on.",
+        "dark": "Now all the light comes from the lamp."
+      },
+      "fine": ["Smart color bulb included", "Plug-in", "14-day returns", "US shipping only"],
+      "facts": [
+        { "label": "Light", "text": "A smart color bulb comes with it. You set the color from your phone. The wall changes with it: when the shade glows pink, the wall turns blue." },
+        { "label": "Power", "text": "It plugs in. No wiring needed." },
+        { "label": "Made", "text": "3D printed in small batches in Massachusetts. Every lamp is checked before it ships." },
+        { "label": "Shipping", "text": "From Massachusetts, US only for now. Etsy shows the shipping cost and delivery date before you pay." },
+        { "label": "Returns", "text": "14 days, through Etsy." }
+      ]
+    }
+  ]
+}
