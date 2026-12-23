@@ -31,6 +31,11 @@ const canaries = [
   ['search data image', 'glowausa.com/room.jpg"', 'glowausa.com/studio.jpg"', '(ld+json) image'],
   ['search data currency', '"priceCurrency":"USD"', '"priceCurrency":"EUR"', 'priceCurrency'],
   ['search data broken', '{"@context"', '{@context"', 'not valid JSON'],
+  ['size height', '<b data-size="height">11.8 in</b>', '<b data-size="height">11.9 in</b>', 'data-size="height" reads "11.9 in" but the catalogue says "11.8 in"'],
+  ['size width', '<b data-size="width">8.6 in</b>', '<b data-size="width">8.5 in</b>', 'data-size="width" reads "8.5 in" but the catalogue says "8.6 in"'],
+  ['size base', '<b data-size="base">4.8 in</b>', '<b data-size="base">4.8 cm</b>', 'data-size="base" reads "4.8 cm" but the catalogue says "4.8 in"'],
+  ['size missing', '<b data-size="width">', '<b>', 'exactly one element with data-size="width", found 0'],
+  ['size twice', '<b data-size="base">4.8 in</b>', '<b data-size="base">4.8 in</b><b data-size="base">4.8 in</b>', 'exactly one element with data-size="base", found 2'],
   ['price card gone', '<p class="price">', '<p class="cost">', 'could not find the price'],
   ['button gone', 'id="toShop" class', 'id="shopNow" class', 'could not find the <button'],
 ];

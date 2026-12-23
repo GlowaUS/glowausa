@@ -7,7 +7,7 @@ This file is the contract between the parts. Change it first when a part's job c
 
 | Folder | What it is | Who writes it |
 |---|---|---|
-| `site/` | The hand-made home page: landing, film, shop for the first product. Published as is. | By hand, with care (see `GLOWA_SITE_HANDOFF.md`) |
+| `site/` | The hand-made home page: landing, film, shop for the first product (one screen with Color, Room and Size tabs and a details sheet). Published as is. | By hand, with care (see `GLOWA_SITE_HANDOFF.md`) |
 | `catalog/products.json` | Every product and every shop fact. The one place a price, a link or a size is written. | By hand |
 | `src/` | Styles and scripts for the generated pages (`shop.css`, `shop.js`, `checkout.js`). | By hand |
 | `tools/` | The build: checks, page generator, security headers. Node 24, no packages. | By hand |
@@ -32,7 +32,7 @@ This file is the contract between the parts. Change it first when a part's job c
 
 ## The build (`node tools/build.mjs`)
 
-1. Check: the catalogue is well formed, and the hand-made home page says the same as the catalogue (price, struck price, Etsy links, product name, search data, title). Any difference stops the build.
+1. Check: the catalogue is well formed, and the hand-made home page says the same as the catalogue (price, struck price, the three sizes, Etsy links, product name, search data, title). Any difference stops the build.
 2. Check: no secret keys anywhere in the files that would be committed or published. Every file is read as raw bytes, whatever its name, size or folder.
 3. Copy `site/` to `dist/` (without `CNAME` and `.nojekyll`, which only GitHub Pages reads). Only known kinds of files are published; anything else in `site/` stops the build.
 4. `generatePages({ catalog, rootDir, distDir })` from `tools/pages.mjs`: one page per live product that is not `home`, at `dist/shop/<id>/index.html`; the thank-you page `dist/thanks/index.html` only if some live product sells through Stripe; `src/*` copied to `dist/assets/` only if a page needs it. Returns the list of files it wrote (paths relative to `dist/`).

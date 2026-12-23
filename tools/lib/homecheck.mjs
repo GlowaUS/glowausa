@@ -32,6 +32,7 @@ export function checkHomePage(html, catalog) {
   else if (attr(meta, 'content') !== product.description) bad('the meta description differs from the product description in the catalogue');
 
   checkShopCard(page, product, price, bad);
+  checkSize(page, product, bad);
 
   const toShop = page.match(/<button\b[^>]*\sid="toShop"[^>]*>([\s\S]*?)<\/button>/i);
   if (!toShop) bad('could not find the <button id="toShop">');
@@ -69,6 +70,22 @@ function checkShopCard(page, product, price, bad) {
       if (struck === undefined) bad(`could not find the struck price <s>${want}</s> right after the price in the shop card`);
       else if (struck !== want) bad(`the struck price in the shop card is ${struck} but the catalogue says ${want}`);
     }
+  }
+}
+
+// The three figures on the Size tab: <b data-size="height">11.8 in</b> and so on.
+function checkSize(page, product, bad) {
+  const tags = page.match(/<[a-z][^>]*\sdata-size\b[^>]*>[^<]*/gi) ?? [];
+  for (const [name, field] of [['height', 'heightIn'], ['width', 'widthIn'], ['base', 'baseIn']]) {
+    const found = tags.filter((tag) => attr(tag, 'data-size') === name);
+    if (found.length !== 1) {
+      bad(`expected exactly one element with data-size="${name}", found ${found.length}`);
+      continue;
+    }
+    const inches = product.size?.[field];
+    const shown = decode(found[0].slice(found[0].indexOf('>') + 1));
+    if (inches === undefined) bad(`the page shows data-size="${name}" but the catalogue has no size.${field}`);
+    else if (shown !== `${inches} in`) bad(`data-size="${name}" reads "${shown}" but the catalogue says "${inches} in"`);
   }
 }
 
