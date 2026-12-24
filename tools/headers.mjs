@@ -75,7 +75,7 @@ export function contentSecurityPolicy(hashes, { connect = false } = {}) {
     `script-src 'self'${hashes.map((h) => ` '${h}'`).join('')}`,
     // The home page has one large style block and sets styles from its script. Styles cannot run code.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    'font-src https://fonts.gstatic.com',
+    "font-src 'self' https://fonts.gstatic.com", // our own letters (site/glowa-isik.woff2) and Google's
     "img-src 'self' data:", // data: is the film grain, drawn in the page itself
     "media-src 'self'",
     `connect-src ${connect ? "'self'" : "'none'"}`,

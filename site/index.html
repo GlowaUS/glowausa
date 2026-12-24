@@ -27,7 +27,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#F4EEE3;--bg:#0B0806;--amber:#FF9F1C;--ember:#FF3B1F;--rose:#FF5C9D;--sun:#FFD23F;--moon:#F2EEE6;--cur:#FF9F1C;--tint:#FF9F1C;--mono:"JetBrains Mono",ui-monospace,monospace;--serif:"Gloock",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+/* our own letters. ISIK is their one axis: 0 = small light (thin), 100 = big light (heavy); every letter keeps its width on the way */
+@font-face{font-family:Glowa;src:url(glowa-isik.woff2) format("woff2");font-display:swap}
+@property --isik{syntax:"<number>";inherits:true;initial-value:0}
+:root{color-scheme:dark;--ink:#F4EEE3;--bg:#0B0806;--amber:#FF9F1C;--ember:#FF3B1F;--rose:#FF5C9D;--sun:#FFD23F;--moon:#F2EEE6;--cur:#FF9F1C;--tint:#FF9F1C;--lamp:#FF9F1C;--mono:"JetBrains Mono",ui-monospace,monospace;--serif:"Gloock",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
 html{font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden}
@@ -202,7 +205,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shot .cl{opacity:0;transition:opacity .5s;-webkit-mask:radial-gradient(closest-side,#000 70%,rgba(0,0,0,.72) 80%,rgba(0,0,0,.28) 91%,transparent);mask:radial-gradient(closest-side,#000 70%,rgba(0,0,0,.72) 80%,rgba(0,0,0,.28) 91%,transparent)}.shot .cl.on{opacity:1}
 .info>:not(.head),.head>*{opacity:0}
 .kick{margin:0 0 16px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#e3b27a}
-.info h1{margin:0 0 26px;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.2vw,64px);line-height:1.03;letter-spacing:-.015em;text-wrap:balance}
+.info h1{margin:0 0 26px;font-family:Glowa,var(--serif);font-weight:400;font-variation-settings:"ISIK" var(--isik,0);font-size:clamp(36px,4.2vw,64px);line-height:1.14;letter-spacing:0;text-transform:lowercase;text-wrap:balance}
+/* the light inside the "o" of "off": U+E000 has no width and fills the next o. Only our font has it, so it waits for .glowa (set once the font is in) */
+.glowa .info .g::before{content:"\e000";font-style:normal;color:var(--lamp);opacity:calc(1 - var(--isik,0)/100)}
+#sc-shop.ease{transition:--isik .4s}
 .price{margin:0 0 20px;font-size:20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .price b{font:400 clamp(34px,3.2vw,48px)/1 var(--serif);letter-spacing:-.01em}
 .price s{color:#b3a596}
@@ -285,7 +291,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bars b{display:block;height:100%;width:0;background:#fff}
 #ui.lt .bars i{background:rgba(26,18,12,.22)}#ui.lt .bars b{background:#1a120c}#ui.lt .brand{color:#1a120c}#ui.lt .ub{background:rgba(255,255,255,.45);color:#1a120c}
 .ur{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.brand{font:400 23px/1 var(--serif);letter-spacing:-.01em}
+.brand{font-size:23px}
+/* the logo keeps the width, x-height and baseline the typed word had; the box stays one line high so nothing beside it moves */
+.brand,.gbrand{height:1em}
+.brand svg,.gbrand svg{display:block;width:auto;height:1.14em;margin-top:.04em;fill:currentColor}
+.brand ellipse,.gbrand ellipse{fill:var(--lamp,#FF9F1C)}
+#ui.lt .brand ellipse{display:none}
 .ubs{display:flex;gap:8px}
 .ub{pointer-events:auto;min-width:44px;height:44px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
 .ub svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -299,7 +310,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gvw{position:absolute;inset:0;overflow:hidden}
 #gv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent);background:#0b0806}
 .gtop{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px 22px 30px;background:linear-gradient(rgba(10,6,3,.55),transparent);pointer-events:none}
-.gbrand{font:400 26px/1 var(--serif);letter-spacing:-.01em}
+.gbrand{font-size:26px}
 .gloc{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#f1e4d3}
 .gcopy{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 22px calc(20px + env(safe-area-inset-bottom))}
 .gk{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#e8b67a}
@@ -407,14 +418,14 @@ button,.buy{cursor:pointer}
   .ghint{margin-top:8px;font-size:12px}
   .hero{padding:66px 6vw 14px;align-items:start}
   .plates{position:sticky;top:66px;align-self:start;height:calc(100vh - 80px)}
-  .kick{margin-bottom:6px}.info h1{font-size:clamp(24px,8.4vh,36px);margin-bottom:10px}
+  .kick{margin-bottom:6px}.info h1{font-size:clamp(24px,8.4vh,36px);margin-bottom:2px}
   .price{margin-bottom:4px}.price b{font-size:30px}
   .panes{margin:4px 0 12px}.ctl{margin-bottom:4px}.fine{font-size:14px}
   .buy,.rep{min-height:48px}.rep{padding:0 18px}
 }
-@media (min-aspect-ratio:21/20) and (max-height:520px) and (max-width:720px){.info h1{font-size:24px;margin-bottom:8px}.tabs{--tp:9px}.buy{padding:0 22px}}
+@media (min-aspect-ratio:21/20) and (max-height:520px) and (max-width:720px){.info h1{font-size:24px;margin-bottom:2px}.tabs{--tp:9px}.buy{padding:0 22px}}
 html.capmode #gate,html.capmode #ui{transition:none}
-@media (prefers-reduced-motion:reduce){#gate,#ui,.shot .cl,.plate,.head,.pane,.rcap p{transition:none}.sheet,.sheet::backdrop{animation:none!important}#buf{animation-duration:2.4s}}
+@media (prefers-reduced-motion:reduce){#gate,#ui,.shot .cl,.plate,.head,.pane,.rcap p,#sc-shop.ease{transition:none}.sheet,.sheet::backdrop{animation:none!important}#buf{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -529,7 +540,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
         <div class="info">
           <div class="head">
             <p class="kick">Cozy Wave Lamp · GlowaUS</p>
-            <h1>Some lights you don’t want to turn off.</h1>
+            <h1>Some lights you don’t want to turn <i class="g" aria-hidden="true"></i>off.</h1>
           </div>
           <p class="price"><b>$49.69</b><s>$69.99</s><span>Launch price</span></p>
           <div class="tbar">
@@ -574,7 +585,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
 <div id="ui">
   <div class="bars"></div>
   <div class="ur">
-    <span class="brand">glowa</span>
+    <span class="brand"><svg viewBox="0 -320 1007.4 440" role="img" aria-label="glowa"><ellipse cx="404.2" cy="-100" rx="59.2" ry="89.7"/><path id="gw" d="M158 -200H200V46.1H200C199.64 86.96 155 120 100 120C44.77 120 0 86.69 0 45.6H26.04C26.04 78.96 55.58 106 92.02 106C128.46 106 158 78.96 158 45.6V-16.49C141.64 -4.53 121.62 2.5 100 2.5C44.77 2.5 0 -43.39 0 -100C0 -156.61 44.77 -202.5 100 -202.5C121.62 -202.5 141.64 -195.47 158 -183.51ZM965.4 -200H1007.4V0H965.4V-16.49C949.04 -4.53 929.02 2.5 907.4 2.5C852.17 2.5 807.4 -43.39 807.4 -100C807.4 -156.61 852.17 -202.5 907.4 -202.5C929.02 -202.5 949.04 -195.47 965.4 -183.51ZM504.2 -100C504.2 -43.39 459.43 2.5 404.2 2.5C348.97 2.5 304.2 -43.39 304.2 -100C304.2 -156.61 348.97 -202.5 404.2 -202.5C459.43 -202.5 504.2 -156.61 504.2 -100ZM529.68 -200H571.68V-73.06H571.68C571.82 -39.02 585.89 -11.5 603.24 -11.5C620.59 -11.5 634.66 -39.02 634.8 -73.06H634.8V-139C634.8 -150.6 644.2 -160 655.8 -160C667.4 -160 676.8 -150.6 676.8 -139V-73.06H676.8C676.94 -39.02 691.01 -11.5 708.36 -11.5C725.71 -11.5 739.78 -39.02 739.92 -73.06H739.92V-200H781.92V-73.06H781.92C781.66 -31.28 748.82 2.5 708.36 2.5C687.77 2.5 669.15 -6.25 655.8 -20.35C642.45 -6.25 623.83 2.5 603.24 2.5C562.78 2.5 529.94 -31.28 529.68 -73.06H529.68ZM462.2 -100C462.2 -148.88 436.23 -188.5 404.2 -188.5C372.17 -188.5 346.2 -148.88 346.2 -100C346.2 -51.12 372.17 -11.5 404.2 -11.5C436.23 -11.5 462.2 -51.12 462.2 -100ZM158 -100C158 -148.88 132.03 -188.5 100 -188.5C67.97 -188.5 42 -148.88 42 -100C42 -51.12 67.97 -11.5 100 -11.5C132.03 -11.5 158 -51.12 158 -100ZM965.4 -100C965.4 -148.88 939.43 -188.5 907.4 -188.5C875.37 -188.5 849.4 -148.88 849.4 -100C849.4 -51.12 875.37 -11.5 907.4 -11.5C939.43 -11.5 965.4 -51.12 965.4 -100ZM236.72 -320H278.72V0H236.72Z"/></svg></span>
     <div class="ubs">
       <button class="ub" id="snd" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="mx" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
       <button class="ub" id="skip" type="button">Skip to shop</button>
@@ -601,7 +612,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
 
 <div id="gate" class="vb">
   <div class="gcard" aria-hidden="true"><div class="gglow"></div><div class="gvw"><video id="gv" src="gate.mp4" poster="gate.jpg" muted playsinline autoplay loop preload="auto"></video><span class="glive"><i></i>Real lamp, no filter</span></div></div>
-  <div class="gtop"><span class="gbrand">glowa</span><span class="gloc">Made in Massachusetts</span></div>
+  <div class="gtop"><span class="gbrand"><svg viewBox="0 -320 1007.4 440" role="img" aria-label="glowa"><ellipse cx="404.2" cy="-100" rx="59.2" ry="89.7"/><use href="#gw"/></svg></span><span class="gloc">Made in Massachusetts</span></div>
   <div class="gcopy">
     <p class="gk">Cozy Wave Lamp</p>
     <h1 class="gt">Some lights you don’t want to <em>turn off.</em></h1>
@@ -679,7 +690,7 @@ $('#sc-colors').innerHTML=COLS.map((c,i)=>`<div class="card" style="--g0:${c.g[0
 /* c: the button. w: the colour the wall turns in that photo, used for the soft light around the lamp */
 const SW=[{n:'Amber',c:'#FF9F1C',w:'#FF9F1C'},{n:'Red',c:'#FF2A14',w:'#D3130A'},{n:'Pink',c:'#FF7E93',w:'#4A50F0'},{n:'Yellow',c:'#FFD21A',w:'#6FA9BC'}];
 $('.sws').innerHTML=SW.map((s,i)=>`<button class="sw" type="button" role="radio" aria-checked="${i?'false':'true'}" aria-label="${s.n}" style="--c:${s.c}"></button>`).join('');
-$$('.sw').forEach((b,i)=>b.onclick=e=>{e.stopPropagation();$$('.sw').forEach(x=>x.setAttribute('aria-checked','false'));b.setAttribute('aria-checked','true');root.setProperty('--tint',SW[i].w);$$('.shot .cl').forEach((x,k)=>x.classList.toggle('on',k===i-1))});
+$$('.sw').forEach((b,i)=>b.onclick=e=>{e.stopPropagation();$$('.sw').forEach(x=>x.setAttribute('aria-checked','false'));b.setAttribute('aria-checked','true');root.setProperty('--tint',SW[i].w);root.setProperty('--lamp',SW[i].c);$$('.shot .cl').forEach((x,k)=>x.classList.toggle('on',k===i-1))});
 
 /* ---------- chapters ---------- */
 const CH=[{n:'Intro',a:0},{n:'Light',a:32},{n:'Phone',a:36},{n:'Words',a:48},{n:'Night',a:56},{n:'Real',a:64},{n:'Made',a:72},{n:'Shop',a:88}];
@@ -1152,12 +1163,21 @@ function loadShop(){if(shopLoaded)return;shopLoaded=true;$$('[data-shop]').forEa
 function shopTurn(on){shopSeen=on;if(on){const a=document.activeElement;if(!a||a===document.body||gate.contains(a))shs.focus({preventScroll:true})}else{shs.scrollTop=0;$('#ui').classList.remove('away');closeSheet(true);setTab(0);glideStop();setDim(0);glideArmed=true}}
 shs.addEventListener('scroll',()=>$('#ui').classList.toggle('away',shs.scrollTop>24),{passive:true});
 
+/* our letters: the lit "o" may only be drawn once the font that has it is really here */
+document.fonts.load('1em Glowa').then(f=>{if(f.length)document.documentElement.classList.add('glowa')}).catch(()=>{});
+/* the headline follows the room light: heavy with the room lights on, thin in the dark and on the other two tabs.
+   It eases when the tab changes; under the slider it keeps up with the finger */
+function setIsik(ease){
+  const v=tabAt!==1?0:RM?(dim.value<50?100:0):100-dim.value;
+  scShop.classList.toggle('ease',ease);scShop.style.setProperty('--isik',v);
+}
 /* the room light: 0 = room lights on (the bright photo alone), 100 = off (the dark photo alone) */
 const dim=$('#dim'),phB=$('.ph .br'),phD=$('.ph .dk'),phG=$('.ph .glow'),dimCap=$$('.rcap p');let glideId=0,glideArmed=true,glideWait=false;
 function setDim(v){
   dim.value=v;const s=v/100;phB.style.opacity=(1-s)**1.15;const o=1-(1-s)**2,d=seg(s,.5,1)**2;phD.style.opacity=d;phG.style.opacity=o*(1-d);
   dim.setAttribute('aria-valuetext',Math.round(100-v)+'%');
   dimCap.forEach((p,i)=>p.setAttribute('aria-hidden',(v>=55)!==(i===1)));
+  if(tabAt===1)setIsik(false);
 }
 function glideStop(){glideId++;glideWait=false}
 function glideTo(to,ms){
@@ -1182,7 +1202,7 @@ function setTab(i){
   tabAt=i;hero.dataset.tab=tabs[i].id.slice(4);
   tabs.forEach((x,k)=>{x.setAttribute('aria-selected',k===i);x.tabIndex=k===i?0:-1});
   [plates,panes].forEach(l=>l.forEach((x,k)=>x.classList.toggle('on',k===i)));
-  if(i===1)firstGlide();
+  setIsik(true);if(i===1)firstGlide();
 }
 tabs.forEach((x,i)=>{x.onclick=()=>setTab(i);
   x.onkeydown=e=>{const n=tabs.length,k={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];if(k===undefined||e.altKey||e.ctrlKey||e.metaKey)return;e.preventDefault();setTab(k);tabs[k].focus()}});

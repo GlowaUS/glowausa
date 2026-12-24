@@ -42,6 +42,16 @@ This file is the contract between the parts. Change it first when a part's job c
 `node tools/build.mjs --check` runs steps 1 and 2 only and writes nothing.
 With one product, the build output is the home page plus `sitemap.xml`, `robots.txt` and `_headers`. Nothing else appears until a second product is added.
 
+## Our own letters on the home page
+
+- `site/glowa-isik.woff2` is the brand's typeface, Glowa (a copy; the original lives in the brand kit). Only the shop headline uses it. The logo is a drawing inside the page, not text. The film captions and the price stay in Gloock.
+- The font has one axis, `ISIK`: 0 is thin ("small light"), 100 is heavy ("big light"). Letters keep their width along the whole axis, so text never reflows.
+- `--isik` on `#sc-shop` drives that axis: `100 - #dim` on the Room tab, 0 on Color and Size. Only the slider and the tabs set it, never the film. With reduced motion it is only ever 0 or 100.
+- The lit "o" is the zero-width character U+E000, which only this font has. It is drawn only when `<html>` has the class `glowa`, set after the font has loaded.
+- `font-src` in the security policy therefore allows `'self'` next to Google's font host. Without it the browser blocks the file.
+- The logo is the kit's small-size drawing (`glowa-kucuk-boy.svg`, thicker hairlines), because both places show it under 100 px wide. The light inside its "o" is an ellipse fitted to that drawing.
+- `--lamp` on `:root` is the colour of the lamp the visitor picked (the swatch itself). The lit "o" in the headline and in the logo use it. `--tint` is something else: the colour of the glow on the wall in each photo, which for the pink lamp is blue.
+
 ## Generated pages
 
 - No inline scripts and no inline event handlers. Scripts and styles are files under `/assets/`.

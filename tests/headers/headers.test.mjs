@@ -53,6 +53,7 @@ test('the policy is strict', async (t) => {
   const { policy, headers } = await build(t, { 'index.html': '<script>1</script>' });
   assert.ok(!policy['script-src'].some((s) => /unsafe|http|\*|data:/.test(s)));
   for (const d of ['default-src', 'connect-src', 'object-src', 'base-uri', 'form-action', 'frame-ancestors']) assert.deepEqual(policy[d], ["'none'"], d);
+  assert.deepEqual(policy['font-src'], ["'self'", 'https://fonts.gstatic.com'], 'our own font file and Google fonts, nothing else');
   assert.ok('upgrade-insecure-requests' in policy);
   assert.equal(headers['Strict-Transport-Security'], 'max-age=31536000');
   assert.equal(headers['X-Content-Type-Options'], 'nosniff');
