@@ -325,8 +325,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .gshop{flex:none;min-height:60px;padding:0 26px;font-size:17px}
   .ghint{margin-top:16px;font-size:14px}
   .glive{display:flex;position:absolute;left:14px;bottom:14px;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:rgba(10,6,3,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:13px;color:#f4eadd}
-  .glive i{width:7px;height:7px;border-radius:50%;background:var(--gc);box-shadow:0 0 8px var(--gc)}
-}
+  }
 /* landing type: Albert Sans, no tracked capitals; only "turn off." keeps the lamp colour */
 #gate{--tk:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 #gate.vb .gloc{font:600 13px/1 var(--tk);letter-spacing:0;text-transform:none;color:rgba(255,244,230,.82)}
@@ -478,22 +477,26 @@ html.capmode #gate,html.capmode #ui{transition:none}
 #pick.pk-quick :is(img,.pk-h,.pk-logo,.pk-logo ellipse,.pk-lab){transition-duration:.15s;transition-delay:0s}
 #pick.pk-nt,#pick.pk-nt *{transition:none!important}
 
-/* into the shop: the light stays on Wave, the words go, we walk up to it, the picture leaves. Without .pk-off everything runs back */
+/* into the lamp's page: the light stays on Wave, the words go, we walk up to it, the picture leaves. Without .pk-off everything runs back */
 #pick.pk-off{opacity:0;visibility:hidden;transition:opacity .35s .45s,visibility 0s .8s}
 #pick.pk-off .pk-box{transform:translate(var(--zx,0px),var(--zy,0px)) scale(var(--zs,1.45))}
 #pick.pk-off :is(.pk-lab,.pk-copy,.pk-logo){opacity:0;transition:opacity .2s}
+/* on wide screens the landing's lamp is on the right, so the picture slides and its left and top edges come into view: they melt into the background */
+#pick[data-set=genis] .pk-box::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s .5s;background:linear-gradient(90deg,#1A0F0B,transparent 24%),linear-gradient(#1A0F0B,transparent 24%)}
+#pick[data-set=genis].pk-off.pk-door .pk-box::after{opacity:1;transition:opacity .12s}
 #pick:not(.pk-off):not(.pk-big) .pk-lab{transition-delay:var(--ld,0s)}
 #pick.pk-come{--ld:.4s}
 @media (prefers-reduced-motion:reduce){
-  #pick .pk-box,#pick.pk-off .pk-box{transform:none;transition:none}
+  #pick .pk-box,#pick.pk-off .pk-box{transform:none;transition:none}#pick .pk-box::after{display:none}
   #pick.pk-off{transition:opacity .35s,visibility 0s .35s}
   .pk-copy,.pk-logo{transition-delay:0s}#pick.pk-come{--ld:0s}}
 
-/* in the shop: the logo is the way back, the film is this lamp's story */
+/* past the stage the logo is the way back, on the landing and in the shop. The film is this lamp's story */
+.gbrand[role=button]{position:relative;pointer-events:auto;cursor:pointer}
 #ui.shop:not(.away) .brand[role=button]{position:relative;pointer-events:auto;cursor:pointer}
-.brand[role=button]::after{content:"";position:absolute;inset:-12px -14px}
-.brand[role=button]:focus{outline:none}
-.brand[role=button]:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:4px}
+:is(.brand,.gbrand)[role=button]::after{content:"";position:absolute;inset:-12px -14px}
+:is(.brand,.gbrand)[role=button]:focus{outline:none}
+:is(.brand,.gbrand)[role=button]:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:4px}
 #again svg,.rep svg{fill:currentColor;stroke:none}
 
 #pick.pk-dbg .pk-lamp{box-shadow:inset 0 0 0 1.5px #0ff}
@@ -674,7 +677,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
 </dialog>
 
 <div id="gate" class="vb">
-  <div class="gcard" aria-hidden="true"><div class="gglow"></div><div class="gvw"><video id="gv" src="gate.mp4" poster="gate.jpg" muted playsinline autoplay loop preload="auto"></video><span class="glive"><i></i>Real lamp, no filter</span></div></div>
+  <div class="gcard" aria-hidden="true"><div class="gglow"></div><div class="gvw"><video id="gv" src="gate.mp4" poster="gate.jpg" muted playsinline autoplay loop preload="auto"></video><span class="glive">Real lamp, no filter</span></div></div>
   <div class="gtop"><span class="gbrand"><svg viewBox="0 -320 1007.4 440" role="img" aria-label="glowa"><ellipse cx="404.2" cy="-100" rx="59.2" ry="89.7"/><use href="#gw"/></svg></span><span class="gloc">Made in Massachusetts</span></div>
   <div class="gcopy">
     <p class="gk">Cozy Wave Lamp</p>
@@ -1376,9 +1379,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&c
 }
 </script>
 <script>
-/* first screen: three lamps (prototype). Sits on top of the page and only uses its public parts: #toShop, window.reel.seek, the "shop" class on #ui */
+/* first screen: three lamps (prototype). Sits on top of the page and only uses its public parts: #gate with its video, #go and #toShop, window.reel.seek, the "shop" class on #ui and the "off" class on #gate */
 {
-const $=s=>document.querySelector(s),pick=$('#pick'),ui=$('#ui'),brand=$('#ui .brand'),gate=$('#gate'),gv=$('#gv'),wave=$('.pk-wave');
+const $=s=>document.querySelector(s),pick=$('#pick'),ui=$('#ui'),brand=$('#ui .brand'),gbrand=$('.gbrand'),gate=$('#gate'),gv=$('#gv'),wave=$('.pk-wave');
 const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
 const tall=matchMedia('(max-aspect-ratio:5/6)');   /* below 1.2 : 1 the tall picture pushes the labels off the bottom */
 const html=document.documentElement,nap=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1407,7 +1410,7 @@ const draw=()=>{pick.dataset.lit=L.lock||L.open||L.pulse||L.press||L.hover||L.fo
 const put=(k,v)=>{L[k]=v;draw()};
 const setKb=v=>{kb=v;pick.classList.toggle('pk-kb',v)};
 pick.querySelectorAll('.pk-lamp').forEach(a=>{const f=a.dataset.f;
-  /* move, not enter: coming back from the shop with the mouse resting on a lamp must still show the rest picture */
+  /* move, not enter: coming back with the mouse resting on a lamp must still show the rest picture */
   a.addEventListener('pointermove',e=>{if(mode==='stage'&&L.hover!==f&&e.pointerType==='mouse'&&fine.matches){if(L.pulse!==f)L.pulse=null;put('hover',f)}});
   a.addEventListener('pointerleave',()=>{L.press=null;put('hover',null)});
   a.addEventListener('pointerdown',e=>{if(e.button===0){if(L.pulse!==f)L.pulse=null;put('press',f)}});
@@ -1415,7 +1418,7 @@ pick.querySelectorAll('.pk-lamp').forEach(a=>{const f=a.dataset.f;
   a.addEventListener('blur',()=>put('focus',null));
   a.addEventListener('contextmenu',()=>put('press',null));
   a.addEventListener('click',e=>{
-    if(a===wave){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(mode==='stage')goShop(true);return}
+    if(a===wave){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(mode==='stage')goIn(true);return}
     if(mode!=='stage')return;
     clearTimeout(pulseT);put('pulse',f);pulseT=setTimeout(()=>put('pulse',null),1200)});
 });
@@ -1445,39 +1448,62 @@ async function opening(v){
   }
 }
 
-/* ---------- stage <-> shop ---------- */
-let mode='stage';   /* stage, going, shop, coming */
+/* ---------- stage <-> the Wave's page ---------- */
+let mode='stage';   /* stage, going, door (the page's landing is up: watch or shop), shop (past the landing: the film or the shop), coming */
+/* the page underneath has not left its landing yet: neither the film nor the shop was opened in this visit. The page itself keeps this */
+const landed=()=>!gate.classList.contains('off');
 const rest=[...document.body.children].filter(e=>e!==pick&&e!==gate&&!/^(SCRIPT|AUDIO)$/.test(e.tagName));
 const hush=on=>{gate.inert=true;rest.forEach(e=>{e.inert=on})};
-gv.addEventListener('play',()=>gv.pause());gv.pause();   /* today's landing is never seen under this screen */
+/* the landing's video only runs while the landing is the way in; under the stage it stands still */
+gv.addEventListener('play',()=>{if(!landed()||mode!=='going'&&mode!=='door')gv.pause()});gv.pause();
 const HASH='#wave',atShop=()=>location.hash===HASH;
-const settle=()=>{if(mode==='stage'&&atShop())goShop(false);else if(mode==='shop'&&!atShop())goStage()};
+const settle=()=>{if(mode==='stage'&&atShop())goIn(false);else if((mode==='shop'||mode==='door')&&!atShop())goStage()};
 
-/* where the walk ends: the Wave on the stage lands on the lamp in the shop's photo, so no second lamp shows while one picture turns into the other.
-   Shade in lamp.jpg (1200 square): 646 wide, middle 600,405. The shade on the stage is measured in the stage picture: the three numbers in aim(). ?zoom=plain is the simple 1.45 on the spot */
-function aim(){
-  const s=$('.plate.pc .shot').getBoundingClientRect(),b=$('.pk-box'),k=getComputedStyle(pick),v=n=>+k.getPropertyValue(n),u=b.offsetWidth/v('--W');
-  const ok=Q.get('zoom')!=='plain'&&$('.hero').dataset.tab!=='size'&&s.width>0;
-  if(!ok){['--zx','--zy','--zs'].forEach(n=>pick.style.removeProperty(n));return}
-  const z=Math.max(1.1,s.width*646/1200/(300.2*u)*.97),at=(x,y)=>[b.offsetLeft+(x+v('--dx'))*u,b.offsetTop+(y+v('--dy'))*u],[ox,oy]=at(514,685),[px,py]=at(514.2,601);
-  pick.style.setProperty('--zs',z.toFixed(4));
-  pick.style.setProperty('--zx',(s.left+s.width*600/1200-ox-z*(px-ox)).toFixed(1)+'px');
-  pick.style.setProperty('--zy',(s.top+s.height*405/1200-oy-z*(py-oy)).toFixed(1)+'px');
+/* where the walk ends: the Wave on the stage lands on the lamp of what comes next, so no second lamp shows while one picture turns into the other.
+   The shade there (width, middle) is 352 and 361,712 in the first frame of gate.mp4 (720 x 1280), 646 and 600,405 in lamp.jpg (1200 square).
+   The shade on the stage is measured in the stage picture: the three numbers in aim(). ?zoom=plain is the simple 1.45 on the spot */
+function doorShade(){
+  const r=gv.getBoundingClientRect(),f=Math.max(r.width/720,r.height/1280),[x,y]=getComputedStyle(gv).objectPosition.split(' ').map(p=>parseFloat(p)/100);   /* object-fit: cover */
+  return r.width>0&&r.height>0&&[352*f,r.left+(r.width-720*f)*x+361*f,r.top+(r.height-1280*f)*y+712*f];
 }
-async function goShop(push){
+function shopShade(){
+  const s=$('.plate.pc .shot').getBoundingClientRect(),f=s.width/1200;
+  return s.width>0&&$('.hero').dataset.tab!=='size'&&[646*f,s.left+600*f,s.top+405*f];
+}
+function aim(){
+  const door=landed(),to=Q.get('zoom')!=='plain'&&(door?doorShade():shopShade());
+  pick.classList.toggle('pk-door',door);
+  if(!to||!to.every(Number.isFinite)){['--zx','--zy','--zs'].forEach(n=>pick.style.removeProperty(n));return}
+  const b=$('.pk-box'),k=getComputedStyle(pick),v=n=>+k.getPropertyValue(n),u=b.offsetWidth/v('--W');
+  const z=Math.max(door?0:1.1,to[0]/(300.2*u)*.97),at=(x,y)=>[b.offsetLeft+(x+v('--dx'))*u,b.offsetTop+(y+v('--dy'))*u],[ox,oy]=at(514,685),[px,py]=at(514.2,601);
+  pick.style.setProperty('--zs',z.toFixed(4));
+  pick.style.setProperty('--zx',(to[1]-ox-z*(px-ox)).toFixed(1)+'px');
+  pick.style.setProperty('--zy',(to[2]-oy-z*(py-oy)).toFixed(1)+'px');
+}
+/* into the Wave: its landing the first time ("Watch it glow" or "Shop"), straight to the shop once the visitor has been past it */
+async function goIn(push){
+  const door=landed();
   mode='going';stopOpening();clearTimeout(pulseT);L.pulse=null;put('lock','f0');
-  hush(false);if(document.activeElement)document.activeElement.blur();
-  $('#toShop').click();   /* the page's own way in: no film, no music. The shop is ready underneath from here on */
+  hush(door);if(document.activeElement)document.activeElement.blur();   /* on the landing the rest of the page stays out of reach: its top bar is there, only not shown yet */
+  if(door){if(gv.currentTime)gv.currentTime=0;if(!still.matches)gv.play().catch(()=>{})}
+  else $('#toShop').click();   /* the page's own way in: no film, no music. The shop is ready underneath from here on */
   if(push)history.pushState({pk:1},'',HASH);
-  const ph=$('.plate.pc img');if(!ph.complete)await Promise.race([ph.decode().catch(()=>{}),nap(1200)]);
+  /* the picture we walk up to has to be there; the landing's poster is its video's first frame */
+  let ph=$('.plate.pc img');if(door){ph=new Image();if(gv.readyState<2)ph.src=gv.poster}
+  if(!ph.complete)await Promise.race([ph.decode().catch(()=>{}),nap(1200)]);
   aim();pick.classList.remove('pk-come');pick.classList.add('pk-off');
   await nap(still.matches?370:820);
-  shopIsUp();settle();
+  door?doorIsUp():shopIsUp();settle();
 }
-function shopIsUp(){mode='shop';pick.inert=true;L.hover=L.press=L.focus=null;put('lock',null);const a=document.activeElement;if(!a||a===document.body)$('.shs').focus({preventScroll:true})}
+function arrived(m){mode=m;pick.inert=true;L.hover=L.press=L.focus=null;put('lock',null);gbrandTurn()}
+function doorIsUp(){arrived('door');gate.inert=false;$('#go').focus({preventScroll:true})}
+function shopIsUp(){arrived('shop');const a=document.activeElement;if(!a||a===document.body)$('.shs').focus({preventScroll:true})}
 async function goStage(){
   mode='coming';const d=$('dialog.sheet');if(d.open)d.close();
-  window.reel.seek(96);aim();$('#pz').style.display='none';   /* also stops the film and the music if Back was pressed in the middle */
+  if(landed())gv.pause();else window.reel.seek(96);   /* seek also stops the film and the music if Back was pressed in the middle */
+  /* the picture may still lie where the way in ended (the landing's lamp): put it on the lamp that shows now, at once, while nobody sees it */
+  pick.classList.add('pk-nt');aim();void pick.offsetWidth;pick.classList.remove('pk-nt');
+  $('#pz').style.display='none';gbrandTurn();
   hush(true);pick.inert=false;pick.classList.add('pk-come');void pick.offsetWidth;pick.classList.remove('pk-off');
   quiet=true;wave.focus({preventScroll:true});quiet=false;
   await nap(still.matches?370:620);
@@ -1485,19 +1511,27 @@ async function goStage(){
 }
 addEventListener('popstate',settle);
 
-/* the logo in the shop's top bar is the way back; while the film runs it is only a logo */
-function home(){if(mode!=='shop')return;if(history.state&&history.state.pk)history.back();else{history.replaceState(null,'',location.pathname+location.search);settle()}}
-function brandTurn(){const on=ui.classList.contains('shop');if(on===brand.hasAttribute('role'))return;
-  if(on){brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','All lamps')}else['role','tabindex','aria-label'].forEach(a=>brand.removeAttribute(a))}
+/* the logo on the landing and in the shop's top bar is the way back; while the film runs it is only a logo */
+function home(){if(mode!=='shop'&&mode!=='door')return;if(history.state&&history.state.pk)history.back();else{history.replaceState(null,'',location.pathname+location.search);settle()}}
+function asButton(el,on){if(on===el.hasAttribute('role'))return;
+  if(on){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','All lamps')}else['role','tabindex','aria-label'].forEach(a=>el.removeAttribute(a))}
+const brandTurn=()=>asButton(brand,ui.classList.contains('shop')),gbrandTurn=()=>asButton(gbrand,mode==='door');
 new MutationObserver(brandTurn).observe(ui,{attributes:true,attributeFilter:['class']});brandTurn();
-brand.addEventListener('click',e=>{if(brand.hasAttribute('role')){e.stopPropagation();home()}});
-brand.addEventListener('keydown',e=>{if(brand.hasAttribute('role')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();home()}});
+/* "Watch it glow" or "Shop": the page leaves its landing by itself, we only take note */
+new MutationObserver(()=>{if(mode==='door'&&!landed()){mode='shop';rest.forEach(e=>{e.inert=false});
+  /* "Shop": the page looked for a place for the focus while its shop was still out of reach */
+  const a=document.activeElement;if(ui.classList.contains('shop')&&(!a||a===document.body||gate.contains(a)))$('.shs').focus({preventScroll:true});
+  pick.classList.remove('pk-door');gbrandTurn()}}).observe(gate,{attributes:true,attributeFilter:['class']});
+for(const el of [brand,gbrand]){
+  el.addEventListener('click',e=>{if(el.hasAttribute('role')){e.stopPropagation();home()}});
+  el.addEventListener('keydown',e=>{if(el.hasAttribute('role')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();home()}});
+}
 
 /* keys and taps. The page's own shortcuts (left arrow starts the film) must not hear anything while the stage is up */
 addEventListener('pointerdown',()=>{setKb(false);L.focus=null;if(mode==='stage')stopOpening();draw()},true);
 addEventListener('keydown',e=>{
   if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))setKb(true);
-  if(mode==='shop')return;
+  if(mode==='shop'||mode==='door')return;
   e.stopPropagation();stopOpening();
   if(mode!=='stage'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();
 },true);
