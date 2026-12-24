@@ -42,6 +42,13 @@ This file is the contract between the parts. Change it first when a part's job c
 `node tools/build.mjs --check` runs steps 1 and 2 only and writes nothing.
 With one product, the build output is the home page plus `sitemap.xml`, `robots.txt` and `_headers`. Nothing else appears until a second product is added.
 
+## Publishing today (GitHub Pages)
+
+- The live site, glowausa.com, is GitHub Pages serving the root of the `main` branch. GitHub Pages cannot run the build, so `main` holds only what is published: the contents of `dist/` plus `site/CNAME` and `site/.nojekyll`. The source lives on the working branch. Never edit `main` by hand.
+- To publish: on the source branch, with nothing uncommitted, run `npm test` and `npm run build`. Then replace everything in `main` with `dist/`, `CNAME` and `.nojekyll` in one commit whose message names the source commit, and push it. To take a publish back, revert that commit and push.
+- GitHub Pages does not read `_headers`, so the live site is served without the security policy until it moves to a host that reads it. The page does not depend on the policy to work.
+- Only the owner decides when to publish.
+
 ## Our own letters on the home page
 
 - `site/glowa-isik.woff2` is the brand's typeface, Glowa (a copy; the original lives in the brand kit). Only the shop headline uses it. The logo is a drawing inside the page, not text. The film captions and the price stay in Gloock.
