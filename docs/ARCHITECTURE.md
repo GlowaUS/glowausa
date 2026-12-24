@@ -7,7 +7,7 @@ This file is the contract between the parts. Change it first when a part's job c
 
 | Folder | What it is | Who writes it |
 |---|---|---|
-| `site/` | The hand-made home page: landing, film, shop for the first product (one screen with Color, Room and Size tabs and a details sheet). Published as is. | By hand, with care (see `GLOWA_SITE_HANDOFF.md`) |
+| `site/` | The hand-made home page: landing, film, shop for the first product (one screen with Color and Size tabs and a details sheet). Published as is. | By hand, with care (see `GLOWA_SITE_HANDOFF.md`) |
 | `catalog/products.json` | Every product and every shop fact. The one place a price, a link or a size is written. | By hand |
 | `src/` | Styles and scripts for the generated pages (`shop.css`, `shop.js`, `checkout.js`). | By hand |
 | `tools/` | The build: checks, page generator, security headers. Node 24, no packages. | By hand |
@@ -51,9 +51,9 @@ With one product, the build output is the home page plus `sitemap.xml`, `robots.
 
 ## Our own letters on the home page
 
-- `site/glowa-isik.woff2` is the brand's typeface, Glowa (a copy; the original lives in the brand kit). Only the shop headline uses it. The logo is a drawing inside the page, not text. The film captions and the price stay in Gloock.
+- `site/glowa-isik.woff2` is the brand's typeface, Glowa (a copy; the original lives in the brand kit). Only the shop headline and the stage's headline use it. The logo is a drawing inside the page, not text. The film captions and the price stay in Gloock.
 - The font has one axis, `ISIK`: 0 is thin ("small light"), 100 is heavy ("big light"). Letters keep their width along the whole axis, so text never reflows.
-- `--isik` on `#sc-shop` drives that axis: `100 - #dim` on the Room tab, 0 on Color and Size. Only the slider and the tabs set it, never the film. With reduced motion it is only ever 0 or 100.
+- The shop headline stays at `ISIK` 0. The stage's headline moves along the axis through the CSS variable `--isik` on `.pk-h`: 100 while the big light is on (opening B), 0 otherwise.
 - The lit "o" is the zero-width character U+E000, which only this font has. It is drawn only when `<html>` has the class `glowa`, set after the font has loaded.
 - `font-src` in the security policy therefore allows `'self'` next to Google's font host. Without it the browser blocks the file.
 - The logo is the kit's small-size drawing (`glowa-kucuk-boy.svg`, thicker hairlines), because both places show it under 100 px wide. The light inside its "o" is an ellipse fitted to that drawing.
