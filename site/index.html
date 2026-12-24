@@ -26,6 +26,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="glowa-isik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="sahne/uzun-all.webp" as="image" type="image/webp" media="(max-aspect-ratio:5/6)" fetchpriority="high">
+<link rel="preload" href="sahne/genis-all.webp" as="image" type="image/webp" media="not all and (max-aspect-ratio:5/6)" fetchpriority="high">
 <style>
 /* our own letters. ISIK is their one axis: 0 = small light (thin), 100 = big light (heavy); every letter keeps its width on the way */
 @font-face{font-family:Glowa;src:url(glowa-isik.woff2) format("woff2");font-display:swap}
@@ -426,6 +429,96 @@ button,.buy{cursor:pointer}
 @media (min-aspect-ratio:21/20) and (max-height:520px) and (max-width:720px){.info h1{font-size:24px;margin-bottom:2px}.tabs{--tp:9px}.buy{padding:0 22px}}
 html.capmode #gate,html.capmode #ui{transition:none}
 @media (prefers-reduced-motion:reduce){#gate,#ui,.shot .cl,.plate,.head,.pane,.rcap p,#sc-shop.ease{transition:none}.sheet,.sheet::backdrop{animation:none!important}#buf{animation-duration:2.4s}}
+/* ---------- first screen: the lamps on one stage (prototype). All measures come from geo.json ---------- */
+/* Everything is measured in the reference art's own units (1200 x 1500). --u is one unit in px; the box covers the screen. */
+#pick{--W:1200;--H:2600;--dx:0;--dy:740;--cream:#F6E9C6;--cocoa:#3A2015;
+  position:fixed;inset:0;z-index:31;overflow:hidden;background:#1A0F0B;color:var(--cream);container-type:size;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:opacity .35s,visibility 0s}
+#pick[data-set=genis]{--W:2400;--H:1500;--dx:600;--dy:0}
+.pk-in{position:absolute;inset:0;
+  --u:max(100cqw / var(--W),100cqh / var(--H));
+  /* the letters never outgrow the room between two lamps: two neighbouring labels are about 6.8 letters-heights wide together */
+  --lf:min(max(clamp(13px,3.9cqw,15.5px),2.2cqw),var(--u)*345/7.5);--lh:calc(var(--lf)*2.65);
+  /* centred; it only moves up when the labels would fall off the bottom (very wide or very low windows), and never past the picture's edge */
+  --top:max(100cqh - var(--u)*var(--H),min((100cqh - var(--u)*var(--H))/2,100cqh - 10px - var(--lh) - var(--u)*(1195 + var(--dy))))}
+#pick[data-set=genis] .pk-in{--lf:min(max(clamp(12.5px,2.3cqw,14px),min(1.18cqw,20px)),var(--u)*345/7.5)}
+.pk-box{position:absolute;left:calc((100cqw - var(--u)*var(--W))/2);top:var(--top);width:calc(var(--u)*var(--W));height:calc(var(--u)*var(--H));
+  transform-origin:calc((514 + var(--dx))/var(--W)*100%) calc((685 + var(--dy))/var(--H)*100%);transition:transform .6s ease-in-out}
+/* the pictures lie on top of each other and only the upper ones fade, so the light never dips on the way */
+.pk-box img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .25s}
+.pk-box img[data-s=all]{opacity:1}
+.pk-box img[data-s=a01],.pk-box img[data-s=a0]{transition-duration:.35s}
+.pk-box img[data-s=big]{transition-duration:.6s}
+#pick[data-lit=f0] [data-s=f0],#pick[data-lit=f1] [data-s=f1],#pick[data-lit=f2] [data-s=f2],
+#pick:is([data-lit=big],[data-lit=a0],[data-lit=a01]) [data-s=a01],#pick:is([data-lit=big],[data-lit=a0]) [data-s=a0],#pick[data-lit=big] [data-s=big]{opacity:1}
+
+.pk-list{margin:0;padding:0;list-style:none}
+.pk-lamp{position:absolute;left:calc((var(--x0) + var(--dx))/var(--W)*100%);width:calc((var(--x1) - var(--x0))/var(--W)*100%);
+  top:calc((var(--y0) + var(--dy))/var(--H)*100%);height:calc((var(--y1) - var(--y0))/var(--H)*100%);
+  margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-touch-callout:none}
+.pk-rattan{--x0:20;--x1:318;--y0:540;--y1:1090;--c:169}
+.pk-wave{--x0:322;--x1:672;--y0:437;--y1:1090;--c:514}
+.pk-bears{--x0:608;--x1:1182;--y0:735;--y1:1090;--c:881}
+.pk-rattan,.pk-bears{cursor:default}
+/* the floor between a lamp and its label belongs to that lamp too: no flicker on the way down */
+.pk-lamp::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(var(--u)*(1195 - var(--y1)) + var(--lh))}
+.pk-lab{position:absolute;z-index:1;left:calc((var(--c) - var(--x0))/(var(--x1) - var(--x0))*100%);top:calc((1195 - var(--y0))/(var(--y1) - var(--y0))*100%);
+  transform:translateX(-50%);width:max-content;text-align:center;white-space:nowrap;
+  font:500 var(--lf)/1.3 var(--sans);letter-spacing:0;transition:opacity .3s}
+.pk-nm{display:block;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em}
+.pk-lamp:focus{outline:none}
+#pick.pk-kb .pk-lamp:focus{outline:2px solid #fff;outline-offset:-2px;border-radius:6px}
+
+.pk-logo{position:absolute;left:22px;top:16px;font-size:26px;height:1em;line-height:1.5;pointer-events:none;transition:opacity .2s .4s,color .6s}
+.pk-logo svg{display:block;width:auto;height:1.14em;margin-top:.04em;fill:currentColor}
+.pk-logo ellipse{fill:#FF9F1C;transition:opacity .6s}
+/* the line lives between the logo and the top of the Wave zone, and shrinks with that space */
+.pk-copy{--a:62px;position:absolute;left:0;right:0;top:var(--a);height:max(0px,var(--top) + var(--u)*(437 + var(--dy)) - 6px - var(--a));
+  container:pkcopy/size;display:flex;justify-content:center;align-items:center;pointer-events:none;transition:opacity .2s .4s}
+.pk-h{margin:0;padding:0 22px;text-align:center;font-family:Glowa,var(--serif);font-weight:400;font-variation-settings:"ISIK" var(--isik);--isik:0;
+  font-size:min(clamp(28px,10.2cqw,64px),100cqh/1.3);line-height:1.2;max-width:14.5em;text-wrap:balance;text-transform:lowercase;opacity:0;transition:--isik .6s linear,color .6s}
+.glowa .pk-h,.pk-nofont .pk-h{opacity:1}
+.glowa .pk-h .pk-o::before{content:"\e000";font-style:normal;color:#FF9F1C;opacity:calc(1 - var(--isik,0)/100)}
+#pick[data-set=genis] .pk-h{max-width:none;white-space:nowrap;font-size:min(clamp(22px,3.6cqw,68px),100cqh/1.25)}
+@container pkcopy (max-height:56px){#pick:not([data-set=genis]) .pk-h{clip-path:inset(50%)}}
+@container pkcopy (max-height:24px){.pk-h{clip-path:inset(50%)}}
+@media (min-aspect-ratio:21/20){.pk-logo{left:4vw;top:26px}}
+@media (min-aspect-ratio:21/20) and (max-height:520px){.pk-logo{left:5vw;top:14px}.pk-copy{--a:44px}}
+@media (min-aspect-ratio:21/20) and (max-height:520px) and (min-width:560px){.pk-copy{--a:8px}}
+@media (min-aspect-ratio:21/20) and (max-height:520px) and (min-width:800px){#pick .pk-in{--lh:calc(var(--lf)*1.35)}#pick[data-set=genis] .pk-in{--lf:min(max(clamp(12.5px,2.3cqw,14px),min(1.18cqw,20px)),var(--u)*345/9.6)}.pk-nm,.pk-pr{display:inline-block}.pk-nm{margin-right:.55em}}
+
+/* opening B: the big light is still on */
+#pick.pk-big{background:#F0DFA6}
+#pick.pk-big :is(.pk-h,.pk-logo){color:var(--cocoa)}
+#pick.pk-big .pk-h{--isik:100}
+#pick.pk-big .pk-logo ellipse{opacity:0}
+#pick.pk-nolab .pk-lab{opacity:0}
+/* a tap or a key during the opening */
+#pick.pk-quick :is(img,.pk-h,.pk-logo,.pk-logo ellipse,.pk-lab){transition-duration:.15s;transition-delay:0s}
+#pick.pk-nt,#pick.pk-nt *{transition:none!important}
+
+/* into the shop: the light stays on Wave, the words go, we walk up to it, the picture leaves. Without .pk-off everything runs back */
+#pick.pk-off{opacity:0;visibility:hidden;transition:opacity .35s .45s,visibility 0s .8s}
+#pick.pk-off .pk-box{transform:translate(var(--zx,0px),var(--zy,0px)) scale(var(--zs,1.45))}
+#pick.pk-off :is(.pk-lab,.pk-copy,.pk-logo){opacity:0;transition:opacity .2s}
+#pick:not(.pk-off):not(.pk-big) .pk-lab{transition-delay:var(--ld,0s)}
+#pick.pk-come{--ld:.4s}
+@media (prefers-reduced-motion:reduce){
+  #pick .pk-box,#pick.pk-off .pk-box{transform:none;transition:none}
+  #pick.pk-off{transition:opacity .35s,visibility 0s .35s}
+  .pk-copy,.pk-logo{transition-delay:0s}#pick.pk-come{--ld:0s}}
+
+/* in the shop: the logo is the way back, the film is this lamp's story */
+#ui.shop:not(.away) .brand[role=button]{position:relative;pointer-events:auto;cursor:pointer}
+.brand[role=button]::after{content:"";position:absolute;inset:-12px -14px}
+.brand[role=button]:focus{outline:none}
+.brand[role=button]:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:4px}
+#again svg,.rep svg{fill:currentColor;stroke:none}
+
+#pick.pk-dbg .pk-lamp{box-shadow:inset 0 0 0 1.5px #0ff}
+#pick.pk-dbg .pk-lab{box-shadow:0 0 0 1px #f0f}
+#pick.pk-dbg .pk-h{box-shadow:0 0 0 1px #0f0}
 </style>
 </head>
 <body>
@@ -571,7 +664,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
           </div>
           <!-- shop address: every glowaus.etsy.com link on the page, and the <noscript> one on the landing. Keep the glowaus.etsy.com form:
                Etsy refunds part of its fee only for links in that form (Share & Save). -->
-          <div class="ctas"><a class="buy" href="https://glowaus.etsy.com">Get yours</a><button class="rep" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Watch again</button></div>
+          <div class="ctas"><a class="buy" href="https://glowaus.etsy.com">Get yours</a><button class="rep" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2v13.6L19 12z"/></svg>Watch it glow</button></div>
         </div>
       </div>
     </div>
@@ -589,7 +682,7 @@ html.capmode #gate,html.capmode #ui{transition:none}
     <div class="ubs">
       <button class="ub" id="snd" type="button" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="mx" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
       <button class="ub" id="skip" type="button">Skip to shop</button>
-      <button class="ub" id="again" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Watch again</button>
+      <button class="ub" id="again" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.2v13.6L19 12z"/></svg>Watch it glow</button>
     </div>
   </div>
 </div>
@@ -625,6 +718,21 @@ html.capmode #gate,html.capmode #ui{transition:none}
     <p class="ghint">Sound on, 46 seconds. <span class="t-touch">Tap the sides to skip.</span><span class="t-desk">Use ← → to skip, space to pause.</span></p>
   </div>
 </div>
+<section id="pick" data-set="uzun" data-lit="all" aria-label="Lamps">
+  <noscript><style>#pick{display:none}</style></noscript>
+  <div class="pk-in">
+    <div class="pk-box">
+      <img data-s="all" alt="" draggable="false" fetchpriority="high"><img data-s="a01" alt="" draggable="false"><img data-s="a0" alt="" draggable="false"><img data-s="big" alt="" draggable="false"><img data-s="f0" alt="" draggable="false"><img data-s="f1" alt="" draggable="false"><img data-s="f2" alt="" draggable="false">
+      <ul class="pk-list">
+        <li><button class="pk-lamp pk-rattan" type="button" aria-disabled="true" data-f="f1"><span class="pk-lab">Coming soon</span></button></li>
+        <li><a class="pk-lamp pk-wave" href="#wave" draggable="false" data-f="f0"><span class="pk-lab"><span class="pk-nm">Cozy Wave Lamp</span> <span class="pk-pr"></span></span></a></li>
+        <li><button class="pk-lamp pk-bears" type="button" aria-disabled="true" data-f="f2"><span class="pk-lab">Coming soon</span></button></li>
+      </ul>
+    </div>
+    <div class="pk-copy"><h1 class="pk-h">Turn <i class="pk-o" aria-hidden="true"></i>off the big light.</h1></div>
+    <div class="pk-logo"><svg viewBox="0 -320 1007.4 440" role="img" aria-label="glowa"><ellipse cx="404.2" cy="-100" rx="59.2" ry="89.7"/><use href="#gw"/></svg></div>
+  </div>
+</section>
 <div id="buf" aria-hidden="true"></div>
 
 <audio id="music" src="music.mp3" preload="auto"></audio>
@@ -1325,6 +1433,147 @@ addEventListener('keydown',e=>{if(!started||sheet.open||e.target.closest('button
   if(curB()>=87.9){if(e.key==='ArrowLeft'&&shs.scrollTop<=24){useAudio=true;seek(B(CH[CH.length-2].a)+.001);play()}return}
   if(e.key==='ArrowRight')jump(1);if(e.key==='ArrowLeft')jump(-1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&curB()<88)leave()});
+}
+</script>
+<script>
+/* first screen: three lamps (prototype). Sits on top of the page and only uses its public parts: #toShop, window.reel.seek, the "shop" class on #ui */
+{
+const $=s=>document.querySelector(s),pick=$('#pick'),ui=$('#ui'),brand=$('#ui .brand'),gate=$('#gate'),gv=$('#gv'),wave=$('.pk-wave');
+const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
+const tall=matchMedia('(max-aspect-ratio:5/6)');   /* below 1.2 : 1 the tall picture pushes the labels off the bottom */
+const html=document.documentElement,nap=ms=>new Promise(r=>setTimeout(r,ms));
+$('.pk-pr').textContent=$('#toShop b').textContent;
+if(Q.get('debug')==='1')pick.classList.add('pk-dbg');
+setTimeout(()=>html.classList.add('pk-nofont'),1500);
+
+/* ---------- pictures: only the set in use ---------- */
+const img=Object.fromEntries([...pick.querySelectorAll('img')].map(i=>[i.dataset.s,i])),REST=['f0','f1','f2'];
+const setName=()=>tall.matches?'uzun':'genis',url=(set,s)=>`sahne/${set}-${s}.webp`;
+let set=setName(),turn=0;pick.dataset.set=set;
+function load(s){const i=img[s],u=url(set,s);if(i._u!==u){i._u=u;i.src=u;i._p=i.decode().then(()=>true,()=>false)}return i._p}
+async function reset(){
+  const n=setName(),my=++turn;if(n===set)return;
+  stopOpening();
+  /* the old picture still covers the screen while the new one comes in */
+  const pre=new Image();pre.src=url(n,'all');await pre.decode().catch(()=>{});if(my!==turn)return;
+  set=n;['a0','a01','big'].forEach(s=>{img[s].removeAttribute('src');img[s]._u=''});
+  load('all').then(()=>{pick.dataset.set=n;REST.forEach(load)});
+}
+tall.addEventListener('change',reset);
+
+/* ---------- which picture is showing ---------- */
+const L={lock:null,open:null,pulse:null,press:null,hover:null,focus:null};let kb=false,quiet=false,pulseT=0;
+const draw=()=>{pick.dataset.lit=L.lock||L.open||L.pulse||L.press||L.hover||L.focus||'all'};
+const put=(k,v)=>{L[k]=v;draw()};
+const setKb=v=>{kb=v;pick.classList.toggle('pk-kb',v)};
+pick.querySelectorAll('.pk-lamp').forEach(a=>{const f=a.dataset.f;
+  /* move, not enter: coming back from the shop with the mouse resting on a lamp must still show the rest picture */
+  a.addEventListener('pointermove',e=>{if(mode==='stage'&&L.hover!==f&&e.pointerType==='mouse'&&fine.matches){if(L.pulse!==f)L.pulse=null;put('hover',f)}});
+  a.addEventListener('pointerleave',()=>{L.press=null;put('hover',null)});
+  a.addEventListener('pointerdown',e=>{if(e.button===0){if(L.pulse!==f)L.pulse=null;put('press',f)}});
+  a.addEventListener('focus',()=>{if(kb&&!quiet)put('focus',f)});
+  a.addEventListener('blur',()=>put('focus',null));
+  a.addEventListener('contextmenu',()=>put('press',null));
+  a.addEventListener('click',e=>{
+    if(a===wave){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(mode==='stage')goShop(true);return}
+    if(mode!=='stage')return;
+    clearTimeout(pulseT);put('pulse',f);pulseT=setTimeout(()=>put('pulse',null),1200)});
+});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>put('press',null)));
+
+/* ---------- opening, once per session ---------- */
+let op=0;
+function stopOpening(){if(!L.open&&!pick.classList.contains('pk-big')&&!pick.classList.contains('pk-nolab')){op++;return}
+  op++;pick.classList.remove('pk-nt');pick.classList.add('pk-quick');void pick.offsetWidth;pick.classList.remove('pk-big','pk-nolab');put('open',null);setTimeout(()=>pick.classList.remove('pk-quick'),200)}
+async function opening(v){
+  const my=++op,on=()=>my===op,go=async(s,ms)=>{put('open',s);await nap(ms);return on()};
+  /* slow line: give up quietly rather than play late */
+  const ready=(l,ms)=>Promise.race([Promise.all(l.map(load)).then(a=>a.every(Boolean)),nap(ms).then(()=>false)]);
+  if(v==='b'){
+    pick.classList.add('pk-nt','pk-big','pk-nolab');put('open','big');
+    await load('big');if(!on())return;
+    const [ok]=await Promise.all([ready(['a0','a01','all'],3000),nap(700)]);if(!on())return;
+    pick.classList.remove('pk-nt');if(!ok){stopOpening();return}
+    void pick.offsetWidth;pick.classList.remove('pk-big');
+    if(!await go('a0',600)||!await go('a01',350))return;
+    put('open',null);pick.classList.remove('pk-nolab');
+  }else{
+    await load('all');if(!on())return;
+    const [ok]=await Promise.all([ready(REST,2500),nap(500)]);if(!on()||!ok)return;
+    for(const s of ['f1','f0','f2'])if(!await go(s,380))return;
+    put('open',null);
+  }
+}
+
+/* ---------- stage <-> shop ---------- */
+let mode='stage';   /* stage, going, shop, coming */
+const rest=[...document.body.children].filter(e=>e!==pick&&e!==gate&&!/^(SCRIPT|AUDIO)$/.test(e.tagName));
+const hush=on=>{gate.inert=true;rest.forEach(e=>{e.inert=on})};
+gv.addEventListener('play',()=>gv.pause());gv.pause();   /* today's landing is never seen under this screen */
+const HASH='#wave',atShop=()=>location.hash===HASH;
+const settle=()=>{if(mode==='stage'&&atShop())goShop(false);else if(mode==='shop'&&!atShop())goStage()};
+
+/* where the walk ends: the Wave on the stage lands on the lamp in the shop's photo, so no second lamp shows while one picture turns into the other.
+   Shade in lamp.jpg (1200 square): 646 wide, middle 600,405. The shade on the stage is measured in the stage picture: the three numbers in aim(). ?zoom=plain is the simple 1.45 on the spot */
+function aim(){
+  const s=$('.plate.pc .shot').getBoundingClientRect(),b=$('.pk-box'),k=getComputedStyle(pick),v=n=>+k.getPropertyValue(n),u=b.offsetWidth/v('--W');
+  const ok=Q.get('zoom')!=='plain'&&$('.hero').dataset.tab!=='room'&&$('.hero').dataset.tab!=='size'&&s.width>0;
+  if(!ok){['--zx','--zy','--zs'].forEach(n=>pick.style.removeProperty(n));return}
+  const z=Math.max(1.1,s.width*646/1200/(300.2*u)*.97),at=(x,y)=>[b.offsetLeft+(x+v('--dx'))*u,b.offsetTop+(y+v('--dy'))*u],[ox,oy]=at(514,685),[px,py]=at(514.2,601);
+  pick.style.setProperty('--zs',z.toFixed(4));
+  pick.style.setProperty('--zx',(s.left+s.width*600/1200-ox-z*(px-ox)).toFixed(1)+'px');
+  pick.style.setProperty('--zy',(s.top+s.height*405/1200-oy-z*(py-oy)).toFixed(1)+'px');
+}
+async function goShop(push){
+  mode='going';stopOpening();clearTimeout(pulseT);L.pulse=null;put('lock','f0');
+  hush(false);if(document.activeElement)document.activeElement.blur();
+  $('#toShop').click();   /* the page's own way in: no film, no music. The shop is ready underneath from here on */
+  if(push)history.pushState({pk:1},'',HASH);
+  const ph=$('.plate.pc img');if(!ph.complete)await Promise.race([ph.decode().catch(()=>{}),nap(1200)]);
+  aim();pick.classList.remove('pk-come');pick.classList.add('pk-off');
+  await nap(still.matches?370:820);
+  shopIsUp();settle();
+}
+function shopIsUp(){mode='shop';pick.inert=true;L.hover=L.press=L.focus=null;put('lock',null);const a=document.activeElement;if(!a||a===document.body)$('.shs').focus({preventScroll:true})}
+async function goStage(){
+  mode='coming';const d=$('dialog.sheet');if(d.open)d.close();
+  window.reel.seek(96);aim();$('#pz').style.display='none';   /* also stops the film and the music if Back was pressed in the middle */
+  hush(true);pick.inert=false;pick.classList.add('pk-come');void pick.offsetWidth;pick.classList.remove('pk-off');
+  quiet=true;wave.focus({preventScroll:true});quiet=false;
+  await nap(still.matches?370:620);
+  pick.classList.remove('pk-come');mode='stage';settle();
+}
+addEventListener('popstate',settle);
+
+/* the logo in the shop's top bar is the way back; while the film runs it is only a logo */
+function home(){if(mode!=='shop')return;if(history.state&&history.state.pk)history.back();else{history.replaceState(null,'',location.pathname+location.search);settle()}}
+function brandTurn(){const on=ui.classList.contains('shop');if(on===brand.hasAttribute('role'))return;
+  if(on){brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','All lamps')}else['role','tabindex','aria-label'].forEach(a=>brand.removeAttribute(a))}
+new MutationObserver(brandTurn).observe(ui,{attributes:true,attributeFilter:['class']});brandTurn();
+brand.addEventListener('click',e=>{if(brand.hasAttribute('role')){e.stopPropagation();home()}});
+brand.addEventListener('keydown',e=>{if(brand.hasAttribute('role')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();home()}});
+
+/* keys and taps. The page's own shortcuts (left arrow starts the film) must not hear anything while the stage is up */
+addEventListener('pointerdown',()=>{setKb(false);L.focus=null;if(mode==='stage')stopOpening();draw()},true);
+addEventListener('keydown',e=>{
+  if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))setKb(true);
+  if(mode==='shop')return;
+  e.stopPropagation();stopOpening();
+  if(mode!=='stage'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();
+},true);
+
+/* ---------- start ---------- */
+if(atShop()){   /* a shared link, a reload in the shop, or coming back from Etsy */
+  pick.classList.add('pk-nt','pk-off');gate.style.transition='none';hush(false);$('#toShop').click();shopIsUp();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{pick.classList.remove('pk-nt');gate.style.transition=''}));
+  load('all').then(()=>REST.forEach(load));
+}else{
+  hush(true);
+  let v=Q.get('open');if(v!=='b'&&v!=='none')v='a';
+  const key='pk-open-'+v;let seen=false;try{seen=!!sessionStorage.getItem(key);if(v!=='none')sessionStorage.setItem(key,'1')}catch(e){}
+  if(v!=='none'&&!seen&&!still.matches&&!Q.has('capture'))opening(v);
+  load(L.open==='big'?'big':'all').then(()=>{load('all').then(()=>REST.forEach(load))});
+}
 }
 </script>
 </body>

@@ -69,9 +69,9 @@ test('a line over 2,000 characters stops the build', async (t) => {
   const many = Array.from({ length: 40 }, (_, i) => `<script>${i}</script>`).join('');
   await assert.rejects(build(t, { 'index.html': many }), /Cloudflare allows 2000/);
 });
-test('the real home page has exactly one inline script to allow', async (t) => {
+test('the real home page has exactly two inline scripts to allow: the film and shop, and the stage', async (t) => {
   const html = await readFile(new URL('../../site/index.html', import.meta.url), 'utf8');
-  assert.equal(scriptHashes(html).length, 1);
+  assert.equal(scriptHashes(html).length, 2); // kept apart on purpose: if one of them fails, the other still runs
   const { text } = await build(t, { 'index.html': html });
   assert.ok(Math.max(...text.split('\n').map((l) => l.length)) <= 2000);
 });

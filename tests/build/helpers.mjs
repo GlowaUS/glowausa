@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,9 +18,8 @@ export function tempDir(t) {
 /** A small copy of the project that a test may damage. */
 export function fixture(t) {
   const root = tempDir(t);
-  mkdirSync(join(root, 'site'));
   mkdirSync(join(root, 'catalog'));
-  for (const name of readdirSync(SITE)) copyFileSync(join(SITE, name), join(root, 'site', name));
+  cpSync(SITE, join(root, 'site'), { recursive: true }); // site/ has folders too (site/sahne)
   writeFileSync(join(root, 'catalog', 'products.json'), JSON.stringify(realCatalog()));
   return root;
 }

@@ -52,6 +52,18 @@ With one product, the build output is the home page plus `sitemap.xml`, `robots.
 - The logo is the kit's small-size drawing (`glowa-kucuk-boy.svg`, thicker hairlines), because both places show it under 100 px wide. The light inside its "o" is an ellipse fitted to that drawing.
 - `--lamp` on `:root` is the colour of the lamp the visitor picked (the swatch itself). The lit "o" in the headline and in the logo use it. `--tint` is something else: the colour of the glow on the wall in each photo, which for the pink lamp is blue.
 
+## The stage: the first screen of the home page
+
+- `#pick` is a layer on top of the home page. It shows one picture with every lamp on it, the line "turn off the big light." and a label under each lamp. Picking the Wave walks into its shop, which is the same page underneath; the logo and the browser's Back button return to the stage. The address becomes `#wave` in the shop, so a shared link opens the shop directly.
+- A lamp without a page of its own says "Coming soon" and cannot be picked. Today that is the Rattan lamp (left) and the three bear lamps (right). Their names, prices and links must come from the owner; nothing is invented.
+- `site/sahne/` holds 14 pictures: two sets of seven states. `uzun-*` (1080 x 2340) is for tall screens, `genis-*` (2400 x 1500) for wide ones; only the set in use is loaded. The states are stacked and cross-faded through `data-lit` on `#pick`: `all` (every lamp on), `a0` and `a01` (the Wave alone, then the Wave and the Rattan: the steps of opening A), `big` (the big light on, for opening B), and `f0`, `f1`, `f2` (the Wave, the left lamp or the right group in focus while the pointer or finger is on it).
+- The pictures are renders of the real print files in their real colours, graded to the brand's evening look. The Wave is the lamp that is on sale (shade "Tur 35", 219 mm wide, on the KAT2 base). The scene, its light passes and the grading recipe are large and are kept outside this repository.
+- Everything on the stage is placed in the picture's own units (a 1200 x 1500 frame). The zones of the three lamps, the label line, the zoom origin and the Wave's shade (width and centre) are numbers in the stage's style and script. They are measured in the 3D scene and must be measured again whenever the picture changes.
+- The walk into the shop scales the stage until the Wave's shade lies on the shade in `lamp.jpg` (646 wide, centre 600,405 in the 1200 square), then cross-fades, so the visitor never sees two lamps.
+- The opening plays once per visit and never with reduced motion. `?open=a` (the default) turns the lamps on one after another, `?open=b` turns the big light off, `?open=none` skips it. `?debug=1` draws the zones. `?zoom=plain` uses a simple zoom instead of the aimed one.
+- The stage has its own inline script, apart from the page's script, so that a failure in one leaves the other running. The security policy therefore lists two script hashes, and a test pins that number.
+- The stage only uses the page's public parts: `#toShop`, `window.reel.seek` and the `shop` class on `#ui`.
+
 ## Generated pages
 
 - No inline scripts and no inline event handlers. Scripts and styles are files under `/assets/`.
