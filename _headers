@@ -1,6 +1,6 @@
 # Written by tools/headers.mjs. Do not edit.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-HTkON6Z16DLZgKSZHYOzOiJojAxGaeJkRFg9PwcuZgg=' 'sha256-c4zSTaVOaE5rjMP1kDtoOIxYhI0raCqsSuHCLyK/0b8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-3LTNJjOo8+6RMqdKQjD0RBPZyKJKKKJqkjmrD4gM3Tg=' 'sha256-MDz7Y+O39JbZ7/9MSB3g4RKCWf6uQycDRqWZMaOcBYY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
