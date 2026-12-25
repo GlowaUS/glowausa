@@ -17,15 +17,15 @@ test('the real home page agrees with the catalogue', () => {
 });
 
 const canaries = [
-  ['shop card price', '<p class="price"><b>$49.69</b>', '<p class="price"><b>$39.69</b>', 'shop card'],
-  ['landing button price', 'Shop \u00b7 <b>$49.69</b>', 'Shop \u00b7 <b>$39.69</b>', '#toShop'],
+  ['shop card price', '<p class="price"><b>$49.70</b>', '<p class="price"><b>$39.69</b>', 'shop card'],
+  ['landing button price', 'Shop \u00b7 <b>$49.70</b>', 'Shop \u00b7 <b>$39.69</b>', '#toShop'],
   ['one Etsy link', 'href="https://glowaus.etsy.com">Get yours', 'href="https://www.etsy.com/shop/GlowaUS">Get yours', 'Etsy link'],
   ['title', '<title>glowa</title>', '<title>glowa shop</title>', '<title>'],
-  ['search data price', '"price":"49.69"', '"price":"39.69"', 'offers.price'],
-  ['struck price', '<s>$69.99</s>', '<s>$79.99</s>', 'struck price'],
-  ['struck price removed', '<s>$69.99</s>', '', 'struck price'],
+  ['search data price', '"price":"49.70"', '"price":"39.69"', 'offers.price'],
+  ['struck price', '<s>$70.00</s>', '<s>$79.99</s>', 'struck price'],
+  ['struck price removed', '<s>$70.00</s>', '', 'struck price'],
   ['meta description', '<meta name="description" content="A 3D', '<meta name="description" content="The 3D', 'meta description'],
-  ['noscript price', 'Shop on Etsy \u00b7 $49.69', 'Shop on Etsy \u00b7 $39.69', 'noscript'],
+  ['noscript price', 'Shop on Etsy \u00b7 $49.70', 'Shop on Etsy \u00b7 $39.69', 'noscript'],
   ['search data name', '"name":"Cozy Wave Lamp"', '"name":"Wave Lamp"', '(ld+json) name'],
   ['search data height', '"value":11.8', '"value":12', 'height.value'],
   ['search data image', 'glowausa.com/room.jpg"', 'glowausa.com/studio.jpg"', '(ld+json) image'],
